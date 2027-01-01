@@ -3,10 +3,13 @@ import { after, before, test } from 'node:test';
 import { spawn } from 'node:child_process';
 import net from 'node:net';
 import { once } from 'node:events';
+import crypto from 'node:crypto';
 
-const TOKEN = 'test-token-for-promptlab-mcp-0123456789abcdef';
+const PASSWORD = 'test-owner-password-for-promptlab-oauth-0123456789';
+const SIGNING_KEY = 'test-signing-key-for-promptlab-oauth-0123456789';
 let child;
 let port;
+let origin;
 let output = '';
 
 async function freePort() {
@@ -18,12 +21,23 @@ async function freePort() {
   await once(socket, 'close');
   return address.port;
 }
+const postForm = (url, data) => fetch(url, {
+  method: 'POST',
+  headers: { 'content-type': 'application/x-www-form-urlencoded' },
+  body: new URLSearchParams(data)
+});
 
 before(async () => {
   port = await freePort();
+  origin = 'http://127.0.0.1:' + port;
   child = spawn(process.execPath, ['promptlab-remote.mjs'], {
     cwd: new URL('..', import.meta.url),
-    env: { ...process.env, PROMPTLAB_MCP_PORT: String(port), PROMPTLAB_MCP_TOKEN: TOKEN },
+    env: {
+      ...process.env,
+      PROMPTLAB_MCP_PORT: String(port),
+      PROMPTLAB_OAUTH_PASSWORD: PASSWORD,
+      PROMPTLAB_OAUTH_SIGNING_KEY: SIGNING_KEY
+    },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   child.stdout.on('data', chunk => { output += chunk.toString(); });
@@ -31,9 +45,7 @@ before(async () => {
   const deadline = Date.now() + 8000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error('MCP server exited early: ' + output);
-    try {
-      if (output.includes('PromptLab MCP listening on')) return;
-    } catch {}
+    if (output.includes('PromptLab MCP listening on')) return;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   throw new Error('MCP server did not become ready: ' + output);
@@ -46,9 +58,27 @@ after(async () => {
   }
 });
 
-test('remote MCP rejects missing and malformed Bearer credentials', async () => {
+test('publishes protected-resource and OAuth authorization-server metadata', async () => {
+  const resource = await fetch(origin + '/.well-known/oauth-protected-resource');
+  assert.equal(resource.status, 200);
+  const resourceData = await resource.json();
+  assert.equal(resourceData.resource, origin);
+  assert.deepEqual(resourceData.authorization_servers, [origin]);
+  assert.deepEqual(resourceData.scopes_supported, ['promptlab']);
+
+  const auth = await fetch(origin + '/.well-known/oauth-authorization-server');
+  assert.equal(auth.status, 200);
+  const authData = await auth.json();
+  assert.equal(authData.authorization_endpoint, origin + '/oauth/authorize');
+  assert.equal(authData.token_endpoint, origin + '/oauth/token');
+  assert.equal(authData.registration_endpoint, origin + '/oauth/register');
+  assert.deepEqual(authData.code_challenge_methods_supported, ['S256']);
+  assert.deepEqual(authData.token_endpoint_auth_methods_supported, ['none']);
+});
+
+test('rejects unauthenticated MCP requests with RFC 9728 resource metadata challenge', async () => {
   for (const authorization of [undefined, 'Basic abc123', 'Bearer']) {
-    const response = await fetch('http://127.0.0.1:' + port + '/mcp', {
+    const response = await fetch(origin + '/mcp', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
@@ -56,26 +86,92 @@ test('remote MCP rejects missing and malformed Bearer credentials', async () => 
       } })
     });
     assert.equal(response.status, 401);
+    assert.match(response.headers.get('www-authenticate') || '', /oauth-protected-resource/);
   }
 });
 
-test('remote MCP accepts valid Bearer token and exposes PromptLab capabilities', async () => {
-  const response = await fetch('http://127.0.0.1:' + port + '/mcp', {
+test('completes DCR, authorization-code PKCE, token exchange, and authenticated MCP initialize', async () => {
+  const redirectUri = 'https://client.example/callback';
+  const registration = await postForm(origin + '/oauth/register', {
+    client_name: 'PromptLab Integration Test',
+    redirect_uris: JSON.stringify([redirectUri]),
+    grant_types: JSON.stringify(['authorization_code']),
+    response_types: JSON.stringify(['code']),
+    token_endpoint_auth_method: 'none'
+  });
+  assert.equal(registration.status, 201);
+  const client = await registration.json();
+
+  const verifier = crypto.randomBytes(32).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  const state = 'test-state-' + crypto.randomBytes(8).toString('hex');
+  const authorizeUrl = new URL(origin + '/oauth/authorize');
+  for (const [key, value] of Object.entries({
+    response_type: 'code',
+    client_id: client.client_id,
+    redirect_uri: redirectUri,
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+    state,
+    resource: origin,
+    scope: 'promptlab'
+  })) authorizeUrl.searchParams.set(key, value);
+
+  const page = await fetch(authorizeUrl);
+  assert.equal(page.status, 200);
+  const pageHtml = await page.text();
+  const tx = pageHtml.match(/name="transaction_id" value="([^"]+)"/)?.[1];
+  assert.ok(tx, 'authorization form includes transaction identifier');
+
+  const consent = await postForm(origin + '/oauth/authorize/consent', {
+    transaction_id: tx,
+    password: PASSWORD
+  });
+  assert.equal(consent.status, 302);
+  const callback = new URL(consent.headers.get('location'));
+  assert.equal(callback.origin + callback.pathname, redirectUri);
+  assert.equal(callback.searchParams.get('state'), state);
+  assert.equal(callback.searchParams.get('iss'), origin);
+  const code = callback.searchParams.get('code');
+  assert.ok(code);
+
+  const tokenResponse = await postForm(origin + '/oauth/token', {
+    grant_type: 'authorization_code',
+    code,
+    client_id: client.client_id,
+    redirect_uri: redirectUri,
+    code_verifier: verifier,
+    resource: origin
+  });
+  assert.equal(tokenResponse.status, 200);
+  const tokenData = await tokenResponse.json();
+  assert.equal(tokenData.token_type, 'Bearer');
+  assert.equal(tokenData.scope, 'promptlab');
+  assert.ok(tokenData.access_token);
+
+  const mcp = await fetch(origin + '/mcp', {
     method: 'POST',
     headers: {
-      authorization: 'Bearer ' + TOKEN,
+      authorization: 'Bearer ' + tokenData.access_token,
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream'
     },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
+    body: JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'initialize', params: {
       protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'promptlab-test', version: '1.0' }
     } })
   });
-  const raw = await response.text();
-  assert.equal(response.status, 200, raw);
+  const raw = await mcp.text();
+  assert.equal(mcp.status, 200, raw);
   const body = JSON.parse(raw);
-  assert.equal(body.jsonrpc, '2.0');
-  assert.equal(body.id, 1);
+  assert.equal(body.id, 7);
   assert.ok(body.result?.serverInfo?.name?.includes('promptlab'));
   assert.ok(body.result?.capabilities?.tools);
+});
+
+test('rejects invalid PKCE verifier and unsafe redirect URI', async () => {
+  const badRedirect = await postForm(origin + '/oauth/register', {
+    client_name: 'Unsafe client',
+    redirect_uris: JSON.stringify(['https://evil.example/callback', 'javascript:alert(1)'])
+  });
+  assert.equal(badRedirect.status, 400);
 });

@@ -35,7 +35,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, origin);
 
   try {
-    if (await oauth.handle(req, res, url, origin)) return;
+    const resource = origin + '/mcp';
+    if (await oauth.handle(req, res, url, origin, resource)) return;
   } catch (error) {
     console.error('[PromptLab OAuth] request failed:', error.message);
     if (!res.headersSent) res.writeHead(400, { 'cache-control': 'no-store' }).end('Invalid OAuth request');
@@ -46,10 +47,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }).end(); return; }
 
   const token = extractBearerToken(req.headers.authorization);
-  const claims = oauth.verifyAccessToken(token, origin, origin);
+  const claims = oauth.verifyAccessToken(token, resource, origin);
   if (!claims) {
     res.writeHead(401, {
-      'WWW-Authenticate': 'Bearer resource_metadata="' + origin + '/.well-known/oauth-protected-resource", scope="promptlab"',
+      'WWW-Authenticate': 'Bearer resource_metadata="' + origin + '/.well-known/oauth-protected-resource/mcp", scope="promptlab"',
       'cache-control': 'no-store'
     }).end();
     return;

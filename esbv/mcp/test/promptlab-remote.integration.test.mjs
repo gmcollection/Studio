@@ -68,9 +68,12 @@ test('publishes protected-resource and OAuth authorization-server metadata', asy
   const resource = await fetch(origin + '/.well-known/oauth-protected-resource');
   assert.equal(resource.status, 200);
   const resourceData = await resource.json();
-  assert.equal(resourceData.resource, origin);
+  assert.equal(resourceData.resource, origin + '/mcp');
   assert.deepEqual(resourceData.authorization_servers, [origin]);
   assert.deepEqual(resourceData.scopes_supported, ['promptlab']);
+  const pathResource = await fetch(origin + '/.well-known/oauth-protected-resource/mcp');
+  assert.equal(pathResource.status, 200);
+  assert.equal((await pathResource.json()).resource, origin + '/mcp');
 
   const auth = await fetch(origin + '/.well-known/oauth-authorization-server');
   assert.equal(auth.status, 200);
@@ -92,7 +95,7 @@ test('rejects unauthenticated MCP requests with RFC 9728 resource metadata chall
       } })
     });
     assert.equal(response.status, 401);
-    assert.match(response.headers.get('www-authenticate') || '', /oauth-protected-resource/);
+    assert.match(response.headers.get('www-authenticate') || '', /oauth-protected-resource\/mcp/);
   }
 });
 
@@ -123,7 +126,7 @@ test('completes DCR, authorization-code PKCE, token exchange, and authenticated 
     code_challenge: challenge,
     code_challenge_method: 'S256',
     state,
-    resource: origin,
+    resource: origin + '/mcp',
     scope: 'promptlab'
   })) authorizeUrl.searchParams.set(key, value);
 
@@ -157,6 +160,8 @@ test('completes DCR, authorization-code PKCE, token exchange, and authenticated 
   const tokenData = await tokenResponse.json();
   assert.equal(tokenData.token_type, 'Bearer');
   assert.equal(tokenData.scope, 'promptlab');
+  const decoded = JSON.parse(Buffer.from(tokenData.access_token.split('.')[1], 'base64url').toString('utf8'));
+  assert.equal(decoded.aud, origin + '/mcp');
   assert.ok(tokenData.access_token);
 
   const mcp = await fetch(origin + '/mcp', {
@@ -194,7 +199,7 @@ test('rejects an authorization-code exchange with an incorrect PKCE verifier', a
   for (const [key, value] of Object.entries({
     response_type: 'code', client_id: client.client_id, redirect_uri: redirectUri,
     code_challenge: challenge, code_challenge_method: 'S256',
-    state: 'pkce-negative-state', resource: origin, scope: 'promptlab'
+    state: 'pkce-negative-state', resource: origin + '/mcp', scope: 'promptlab'
   })) authorizeUrl.searchParams.set(key, value);
   const page = await fetch(authorizeUrl);
   const pageHtml = await page.text();

@@ -103,9 +103,8 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
       });
     }
     if (req.method === 'POST' && url.pathname === '/oauth/register') {
-      const p = await readForm(req);
-      let redirectUris = [];
-      try { redirectUris = JSON.parse(p.get('redirect_uris') || '[]'); } catch {}
+      const registration = await readRegistration(req);
+      const redirectUris = registration.redirect_uris;
       if (!Array.isArray(redirectUris) || redirectUris.length < 1 || redirectUris.length > 10 ||
           redirectUris.some(uri => typeof uri !== 'string' || !isAllowedRedirect(uri))) {
         return json(res, 400, { error: 'invalid_redirect_uri' });
@@ -113,7 +112,7 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
       const clientId = 'promptlab-' + random(24);
       clients[clientId] = {
         client_id: clientId,
-        client_name: String(p.get('client_name') || 'ChatGPT').slice(0, 120),
+        client_name: String(registration.client_name || 'ChatGPT').slice(0, 120),
         redirect_uris: redirectUris,
         grant_types: ['authorization_code'],
         response_types: ['code'],
@@ -202,14 +201,25 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
       return u.protocol === 'https:' || (u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname));
     } catch { return false; }
   }
-  async function readForm(req) {
+  async function readRawBody(req) {
     const chunks = []; let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
       if (size > 32 * 1024) throw new Error('OAuth request body too large.');
       chunks.push(chunk);
     }
-    return form(Buffer.concat(chunks).toString('utf8'));
+    return Buffer.concat(chunks).toString('utf8');
+  }
+  async function readForm(req) { return form(await readRawBody(req)); }
+  async function readRegistration(req) {
+    const raw = await readRawBody(req);
+    if ((req.headers['content-type'] || '').includes('application/json')) {
+      try { return JSON.parse(raw); } catch { return {}; }
+    }
+    const p = new URLSearchParams(raw);
+    let redirectUris = [];
+    try { redirectUris = JSON.parse(p.get('redirect_uris') || '[]'); } catch {}
+    return { client_name: p.get('client_name'), redirect_uris: redirectUris };
   }
   return {
     handle,

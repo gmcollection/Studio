@@ -75,9 +75,6 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
   };
 
   async function handle(req, res, url, origin) {
-    const resourceMetadata = origin + '/.well-known/oauth-protected-resource';
-    const authMetadata = origin + '/.well-known/oauth-authorization-server';
-
     if (req.method === 'GET' && url.pathname === '/.well-known/oauth-protected-resource') {
       return json(res, 200, {
         resource: origin,
@@ -98,7 +95,6 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
         grant_types_supported: ['authorization_code'],
         code_challenge_methods_supported: ['S256'],
         token_endpoint_auth_methods_supported: ['none'],
-        token_endpoint_auth_signing_alg_values_supported: [],
         scopes_supported: ['promptlab'],
         authorization_response_iss_parameter_supported: true
       });
@@ -106,8 +102,14 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
     if (req.method === 'POST' && url.pathname === '/oauth/register') {
       const registration = await readRegistration(req);
       const redirectUris = registration.redirect_uris;
+      const grants = registration.grant_types || ['authorization_code'];
+      const responseTypes = registration.response_types || ['code'];
+      const authMethod = registration.token_endpoint_auth_method || 'none';
       if (!Array.isArray(redirectUris) || redirectUris.length < 1 || redirectUris.length > 10 ||
-          redirectUris.some(uri => typeof uri !== 'string' || !isAllowedRedirect(uri))) {
+          redirectUris.some(uri => typeof uri !== 'string' || !isAllowedRedirect(uri)) ||
+          !Array.isArray(grants) || grants.some(value => value !== 'authorization_code') || !grants.includes('authorization_code') ||
+          !Array.isArray(responseTypes) || responseTypes.some(value => value !== 'code') || !responseTypes.includes('code') ||
+          authMethod !== 'none') {
         return json(res, 400, { error: 'invalid_redirect_uri' });
       }
       const clientId = 'promptlab-' + random(24);
@@ -201,7 +203,7 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
   function isAllowedRedirect(uri) {
     try {
       const u = new URL(uri);
-      return u.protocol === 'https:' || (u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname));
+      return !u.username && !u.password && !u.hash && (u.protocol === 'https:' || (u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname)));
     } catch { return false; }
   }
   async function readRawBody(req) {

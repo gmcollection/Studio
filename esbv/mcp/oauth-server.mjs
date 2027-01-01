@@ -74,10 +74,10 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
     return payload;
   };
 
-  async function handle(req, res, url, origin, resource) {
+  async function handle(req, res, url, origin, resourceUrl) {
     if (req.method === 'GET' && (url.pathname === '/.well-known/oauth-protected-resource' || url.pathname === '/.well-known/oauth-protected-resource/mcp')) {
       return json(res, 200, {
-        resource,
+        resource: resourceUrl,
         authorization_servers: [origin],
         scopes_supported: ['promptlab'],
         bearer_methods_supported: ['header'],

@@ -71,7 +71,7 @@ export function optimizeGoogleVidsPrompt({
     '- Audio narasi bahasa Indonesia terdengar jelas bila teks narasi disediakan.',
     '- Teks layar tampil persis bila teks layar disediakan.',
     '- Visual dan audio konsisten dari awal sampai akhir.'
-  ].join('\\n');
+  ].join('\n');
 }
 
 export function createPromptLabServer() {

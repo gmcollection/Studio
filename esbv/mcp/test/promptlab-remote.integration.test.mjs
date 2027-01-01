@@ -92,12 +92,16 @@ test('rejects unauthenticated MCP requests with RFC 9728 resource metadata chall
 
 test('completes DCR, authorization-code PKCE, token exchange, and authenticated MCP initialize', async () => {
   const redirectUri = 'https://client.example/callback';
-  const registration = await postForm(origin + '/oauth/register', {
-    client_name: 'PromptLab Integration Test',
-    redirect_uris: JSON.stringify([redirectUri]),
-    grant_types: JSON.stringify(['authorization_code']),
-    response_types: JSON.stringify(['code']),
-    token_endpoint_auth_method: 'none'
+  const registration = await fetch(origin + '/oauth/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      client_name: 'PromptLab Integration Test',
+      redirect_uris: [redirectUri],
+      grant_types: ['authorization_code'],
+      response_types: ['code'],
+      token_endpoint_auth_method: 'none'
+    })
   });
   assert.equal(registration.status, 201);
   const client = await registration.json();
@@ -169,9 +173,10 @@ test('completes DCR, authorization-code PKCE, token exchange, and authenticated 
 });
 
 test('rejects invalid PKCE verifier and unsafe redirect URI', async () => {
-  const badRedirect = await postForm(origin + '/oauth/register', {
-    client_name: 'Unsafe client',
-    redirect_uris: JSON.stringify(['https://evil.example/callback', 'javascript:alert(1)'])
+  const badRedirect = await fetch(origin + '/oauth/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ client_name: 'Unsafe client', redirect_uris: ['https://evil.example/callback', 'javascript:alert(1)'] })
   });
   assert.equal(badRedirect.status, 400);
 });

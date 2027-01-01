@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createPromptLabServer } from './promptlab-server.mjs';
+import { extractBearerToken } from './auth.mjs';
 
 const PORT = Number(process.env.PROMPTLAB_MCP_PORT || 8788);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -31,7 +32,7 @@ function authorized(req) {
   const ip = req.headers['cf-connecting-ip'] || req.socket.remoteAddress || 'unknown';
   const f = failures.get(ip);
   if (f && f.count >= 10 && Date.now() - f.at < 15 * 60 * 1000) return false;
-  const supplied = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const supplied = extractBearerToken(req.headers.authorization);
   if (safeEqual(supplied, TOKEN)) { failures.delete(ip); return true; }
   failures.set(ip, { count: (f?.count || 0) + 1, at: Date.now() });
   return false;

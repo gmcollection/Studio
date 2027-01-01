@@ -23,6 +23,7 @@ async function freePort() {
 }
 const postForm = (url, data) => fetch(url, {
   method: 'POST',
+  redirect: 'manual',
   headers: { 'content-type': 'application/x-www-form-urlencoded' },
   body: new URLSearchParams(data)
 });

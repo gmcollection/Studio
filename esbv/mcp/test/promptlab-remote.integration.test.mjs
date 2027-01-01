@@ -154,7 +154,7 @@ test('completes DCR, authorization-code PKCE, token exchange, and authenticated 
     client_id: client.client_id,
     redirect_uri: redirectUri,
     code_verifier: verifier,
-    resource: origin
+    resource: origin + '/mcp'
   });
   assert.equal(tokenResponse.status, 200);
   const tokenData = await tokenResponse.json();
@@ -210,7 +210,7 @@ test('rejects an authorization-code exchange with an incorrect PKCE verifier', a
   const code = new URL(consent.headers.get('location')).searchParams.get('code');
   const exchange = await postForm(origin + '/oauth/token', {
     grant_type: 'authorization_code', code, client_id: client.client_id,
-    redirect_uri: redirectUri, code_verifier: 'wrong-verifier', resource: origin
+    redirect_uri: redirectUri, code_verifier: 'wrong-verifier', resource: origin + '/mcp'
   });
   assert.equal(exchange.status, 400);
   assert.equal((await exchange.json()).error, 'invalid_grant');

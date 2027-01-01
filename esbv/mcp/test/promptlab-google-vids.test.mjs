@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { optimizeGoogleVidsPrompt } from '../promptlab-server.mjs';
+import { extractBearerToken } from '../auth.mjs';
 
 const out = optimizeGoogleVidsPrompt({
   prompt: 'Visualisasi suasana fajar di tepi pantai.',
@@ -16,3 +17,12 @@ assert.match(out, /3 klip berurutan/);
 assert.match(out, /frame terakhir klip sebelumnya/);
 assert.throws(() => optimizeGoogleVidsPrompt({ prompt: '' }), /wajib diisi/);
 console.log('PromptLab Google Vids MCP: tests passed');
+
+// Authorization header parsing must accept standard Bearer syntax and reject malformed values.
+assert.equal(extractBearerToken('Bearer abc123'), 'abc123');
+assert.equal(extractBearerToken('bearer abc123'), 'abc123');
+assert.equal(extractBearerToken('Basic abc123'), '');
+assert.equal(extractBearerToken(undefined), '');
+// Output must contain real line breaks, not the two-character sequence \\ and n.
+assert.ok(out.includes('\nTUJUAN VISUAL'));
+assert.ok(!out.includes('\\nTUJUAN VISUAL'));

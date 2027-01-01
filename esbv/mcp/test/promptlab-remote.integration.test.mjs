@@ -21,12 +21,17 @@ async function freePort() {
   await once(socket, 'close');
   return address.port;
 }
-const postForm = (url, data) => fetch(url, {
-  method: 'POST',
-  redirect: 'manual',
-  headers: { 'content-type': 'application/x-www-form-urlencoded' },
-  body: new URLSearchParams(data)
-});
+const postForm = async (url, data) => {
+  try {
+    return await fetch(url, {
+      method: 'POST', redirect: 'manual',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(data)
+    });
+  } catch (error) {
+    throw new Error('POST ' + url + ' failed: ' + error.message + '\\nchildExit=' + child?.exitCode + '\\n' + output);
+  }
+};
 
 before(async () => {
   port = await freePort();

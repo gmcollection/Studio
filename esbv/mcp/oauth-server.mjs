@@ -15,6 +15,7 @@ const form = (body) => new URLSearchParams(body);
 const json = (res, status, data) => {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'pragma': 'no-cache' });
   res.end(JSON.stringify(data));
+  return true;
 };
 
 export function createPromptLabOAuth({ here, password, signingKey }) {
@@ -141,7 +142,8 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
       });
       const page = '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Otorisasi EFAST PromptLab</title><style>body{font:16px system-ui;background:#f4f6f8;display:grid;min-height:100vh;place-items:center;margin:0}.box{background:white;padding:28px;border-radius:16px;max-width:420px;width:calc(100% - 56px);box-shadow:0 8px 32px #0001}input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:12px;border:1px solid #bbb;border-radius:8px}button{background:#111827;color:white;border:0;font-weight:600;cursor:pointer}.muted{color:#555;font-size:14px}</style><main class="box"><h2>Hubungkan EFAST PromptLab</h2><p>Masukkan kata sandi pemilik lokal untuk memberi ChatGPT akses ke enam alat PromptLab.</p><p class="muted">Akses ini tidak memberi izin untuk menerbitkan konten atau mengelola akun media sosial.</p><form method="post" action="/oauth/authorize/consent"><input type="hidden" name="transaction_id" value="' + html(transactionId) + '"><label>Kata sandi pemilik</label><input type="password" name="password" required autocomplete="current-password"><button type="submit">Setujui dan hubungkan</button></form></main></html>';
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff' });
-      return res.end(page);
+      res.end(page);
+      return true;
     }
     if (req.method === 'POST' && url.pathname === '/oauth/authorize/consent') {
       const p = await readForm(req);
@@ -167,7 +169,8 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
       target.searchParams.set('state', tx.state);
       target.searchParams.set('iss', origin);
       res.writeHead(302, { location: target.toString(), 'cache-control': 'no-store' });
-      return res.end();
+      res.end();
+      return true;
     }
     if (req.method === 'POST' && url.pathname === '/oauth/token') {
       const p = await readForm(req);

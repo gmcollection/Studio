@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "MCP server: hubungkan ESBV Bridge ke Claude (Claude Desktop / Claude Code)",
-  "scripts": { "start": "node server.mjs" },
+  "description": "PromptLab-only MCP server for ChatGPT and ESBV Bridge",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:chatgpt": "node promptlab-remote.mjs",
+    "test": "node --test"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.23.8"

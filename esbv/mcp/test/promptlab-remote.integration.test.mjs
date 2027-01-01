@@ -172,7 +172,40 @@ test('completes DCR, authorization-code PKCE, token exchange, and authenticated 
   assert.ok(body.result?.capabilities?.tools);
 });
 
-test('rejects invalid PKCE verifier and unsafe redirect URI', async () => {
+
+test('rejects an authorization-code exchange with an incorrect PKCE verifier', async () => {
+  const redirectUri = 'https://client.example/pkce-callback';
+  const registration = await fetch(origin + '/oauth/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ client_name: 'PKCE negative test', redirect_uris: [redirectUri] })
+  });
+  assert.equal(registration.status, 201);
+  const client = await registration.json();
+  const verifier = crypto.randomBytes(32).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  const authorizeUrl = new URL(origin + '/oauth/authorize');
+  for (const [key, value] of Object.entries({
+    response_type: 'code', client_id: client.client_id, redirect_uri: redirectUri,
+    code_challenge: challenge, code_challenge_method: 'S256',
+    state: 'pkce-negative-state', resource: origin, scope: 'promptlab'
+  })) authorizeUrl.searchParams.set(key, value);
+  const page = await fetch(authorizeUrl);
+  const pageHtml = await page.text();
+  const tx = pageHtml.match(/name="transaction_id" value="([^"]+)"/)?.[1];
+  assert.ok(tx);
+  const consent = await postForm(origin + '/oauth/authorize/consent', { transaction_id: tx, password: PASSWORD });
+  assert.equal(consent.status, 302);
+  const code = new URL(consent.headers.get('location')).searchParams.get('code');
+  const exchange = await postForm(origin + '/oauth/token', {
+    grant_type: 'authorization_code', code, client_id: client.client_id,
+    redirect_uri: redirectUri, code_verifier: 'wrong-verifier', resource: origin
+  });
+  assert.equal(exchange.status, 400);
+  assert.equal((await exchange.json()).error, 'invalid_grant');
+});
+
+test('rejects unsafe redirect URI', async () => {
   const badRedirect = await fetch(origin + '/oauth/register', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

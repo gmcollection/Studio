@@ -74,10 +74,10 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
     return payload;
   };
 
-  async function handle(req, res, url, origin) {
-    if (req.method === 'GET' && url.pathname === '/.well-known/oauth-protected-resource') {
+  async function handle(req, res, url, origin, resource) {
+    if (req.method === 'GET' && (url.pathname === '/.well-known/oauth-protected-resource' || url.pathname === '/.well-known/oauth-protected-resource/mcp')) {
       return json(res, 200, {
-        resource: origin,
+        resource,
         authorization_servers: [origin],
         scopes_supported: ['promptlab'],
         bearer_methods_supported: ['header'],
@@ -133,7 +133,7 @@ export function createPromptLabOAuth({ here, password, signingKey }) {
       const resource = p.get('resource') || '';
       if (!client || !client.redirect_uris.includes(redirectUri) || p.get('response_type') !== 'code' ||
           p.get('code_challenge_method') !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(challenge) ||
-          !state || state.length > 1024 || resource !== origin) {
+          !state || state.length > 1024 || resource !== resourceUrl) {
         return json(res, 400, { error: 'invalid_request', error_description: 'Parameter OAuth tidak valid atau resource tidak cocok.' });
       }
       const transactionId = random(24);

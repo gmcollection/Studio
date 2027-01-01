@@ -32,8 +32,7 @@ before(async () => {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error('MCP server exited early: ' + output);
     try {
-      const response = await fetch('http://127.0.0.1:' + port + '/mcp');
-      if (response.status === 401) return;
+      if (output.includes('PromptLab MCP listening on')) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 100));
   }

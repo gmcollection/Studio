@@ -13,15 +13,15 @@ This is a dedicated MCP endpoint for PromptLab and Google Vids prompt engineerin
 
 ## Local start
 
-Requirements: Node.js 20+ (the main STUDIO launcher may support an older version; use a current Node LTS for MCP SDK compatibility), npm dependencies installed in `esbv/mcp`, and Cloudflare Tunnel.
+Requirements: Node.js 22+, npm, and Cloudflare Tunnel.
 
 From PowerShell:
 
 ```powershell
 cd STUDIO\esbv\mcp
-npm install
+npm ci
 $env:PROMPTLAB_MCP_PORT = "8788"
-node .\promptlab-remote.mjs
+npm run start:chatgpt
 ```
 
 In a second terminal, expose only this port:
@@ -54,3 +54,7 @@ ChatGPT connects to the HTTPS tunnel, not to `127.0.0.1`. Do not expose the ESBV
 - The local EFAST dashboard/Bridge must be started separately only if you want to use the full Studio workflow. PromptLab's deterministic functions do not require an external AI API key.
 - A Cloudflare quick tunnel URL may change when restarted. Reconnect/update the ChatGPT app if the URL changes.
 - Keep `.promptlab-token` secret. Revoke/regenerate it if exposed.
+
+## Automated tests
+
+Run `npm test` from `esbv/mcp`. The suite checks Bearer-header parsing, Google Vids prompt formatting, and the HTTP MCP endpoint's authentication and tool discovery.

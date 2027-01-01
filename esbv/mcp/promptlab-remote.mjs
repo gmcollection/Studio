@@ -33,9 +33,9 @@ const server = http.createServer(async (req, res) => {
   const host = String(req.headers.host || '');
   const origin = configuredPublicUrl || (host.endsWith('.trycloudflare.com') ? 'https://' + host : 'http://' + host);
   const url = new URL(req.url, origin);
+  const resource = origin + '/mcp';
 
   try {
-    const resource = origin + '/mcp';
     if (await oauth.handle(req, res, url, origin, resource)) return;
   } catch (error) {
     console.error('[PromptLab OAuth] request failed:', error.message);

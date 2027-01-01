@@ -1,42 +1,25 @@
-// Dedicated, token-authenticated Streamable HTTP MCP endpoint for ChatGPT.
+// Dedicated OAuth 2.1-protected Streamable HTTP MCP endpoint for ChatGPT.
 import http from 'node:http';
-import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createPromptLabServer } from './promptlab-server.mjs';
+import { createPromptLabOAuth } from './oauth-server.mjs';
 import { extractBearerToken } from './auth.mjs';
 
 const PORT = Number(process.env.PROMPTLAB_MCP_PORT || 8788);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const tokenFile = path.join(here, '.promptlab-token');
-let TOKEN = String(process.env.PROMPTLAB_MCP_TOKEN || '').trim();
-if (!TOKEN) {
-  try { TOKEN = fs.readFileSync(tokenFile, 'utf8').trim(); } catch {}
-}
-if (!TOKEN) {
-  TOKEN = crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(tokenFile, TOKEN, { mode: 0o600, flag: 'wx' });
-}
-if (TOKEN.length < 32) {
-  console.error('PROMPTLAB_MCP_TOKEN harus minimal 32 karakter.');
+const oauth = createPromptLabOAuth({
+  here,
+  password: process.env.PROMPTLAB_OAUTH_PASSWORD,
+  signingKey: process.env.PROMPTLAB_OAUTH_SIGNING_KEY
+});
+const configuredPublicUrl = String(process.env.PROMPTLAB_PUBLIC_URL || '').replace(/\/$/, '');
+if (configuredPublicUrl && !configuredPublicUrl.startsWith('https://')) {
+  console.error('PROMPTLAB_PUBLIC_URL harus menggunakan HTTPS.');
   process.exit(1);
 }
-const safeEqual = (a, b) => {
-  const x = Buffer.from(a), y = Buffer.from(b);
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-};
-const failures = new Map();
-function authorized(req) {
-  const ip = req.headers['cf-connecting-ip'] || req.socket.remoteAddress || 'unknown';
-  const f = failures.get(ip);
-  if (f && f.count >= 10 && Date.now() - f.at < 15 * 60 * 1000) return false;
-  const supplied = extractBearerToken(req.headers.authorization);
-  if (safeEqual(supplied, TOKEN)) { failures.delete(ip); return true; }
-  failures.set(ip, { count: (f?.count || 0) + 1, at: Date.now() });
-  return false;
-}
+
 async function readBody(req) {
   const chunks = []; let size = 0;
   for await (const chunk of req) {
@@ -47,13 +30,37 @@ async function readBody(req) {
   return chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : undefined;
 }
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://127.0.0.1');
+  const host = String(req.headers.host || '');
+  const origin = configuredPublicUrl || (host.endsWith('.trycloudflare.com') ? 'https://' + host : 'http://' + host);
+  const url = new URL(req.url, origin);
+
+  try {
+    if (await oauth.handle(req, res, url, origin)) return;
+  } catch (error) {
+    console.error('[PromptLab OAuth] request failed:', error.message);
+    if (!res.headersSent) res.writeHead(400, { 'cache-control': 'no-store' }).end('Invalid OAuth request');
+    return;
+  }
+
   if (url.pathname !== '/mcp') { res.writeHead(404).end(); return; }
-  if (!authorized(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Bearer' }).end(); return; }
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }).end(); return; }
+
+  const token = extractBearerToken(req.headers.authorization);
+  const claims = oauth.verifyAccessToken(token, origin, origin);
+  if (!claims) {
+    res.writeHead(401, {
+      'WWW-Authenticate': 'Bearer resource_metadata="' + origin + '/.well-known/oauth-protected-resource", scope="promptlab"',
+      'cache-control': 'no-store'
+    }).end();
+    return;
+  }
+
   let body;
   try { body = await readBody(req); }
-  catch (error) { res.writeHead(400, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: error.message })); return; }
+  catch (error) {
+    res.writeHead(400, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: error.message }));
+    return;
+  }
   const mcp = createPromptLabServer();
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); mcp.close(); });
@@ -67,6 +74,6 @@ const server = http.createServer(async (req, res) => {
 });
 server.listen(PORT, '127.0.0.1', () => {
   console.error(`PromptLab MCP listening on 127.0.0.1:${PORT}/mcp`);
-  console.error('Expose this port only through an authenticated HTTPS tunnel.');
-  console.error('Configure ChatGPT authentication as Bearer token; token is stored locally in .promptlab-token.');
+  console.error('OAuth 2.1 authorization endpoints are enabled.');
+  console.error('Owner password file: .promptlab-oauth-password (keep private).');
 });

@@ -1,0 +1,6 @@
+# Local OAuth credentials and runtime state
+.promptlab-token
+.promptlab-oauth-password
+.promptlab-oauth-signing-key
+.promptlab-oauth-clients.json
+.promptlab-oauth-clients.json.tmp

@@ -18,9 +18,10 @@ Requirements: Node.js 22+, npm, and Cloudflare Tunnel.
 From PowerShell:
 
 ```powershell
-cd STUDIO\esbv\mcp
+cd EFAST-Studio\esbv\mcp
 npm ci
 $env:PROMPTLAB_MCP_PORT = "8788"
+$env:PROMPTLAB_PUBLIC_URL = "https://YOUR-QUICK-TUNNEL.trycloudflare.com"
 npm run start:chatgpt
 ```
 
@@ -30,31 +31,47 @@ In a second terminal, expose only this port:
 cloudflared tunnel --url http://127.0.0.1:8788
 ```
 
-Copy the HTTPS trycloudflare.com URL printed by cloudflared and append `/mcp`. Keep the tunnel process running while using the app.
+Copy the HTTPS trycloudflare.com URL printed by cloudflared. Set that exact origin (without `/mcp`) as `PROMPTLAB_PUBLIC_URL` **before starting the MCP server**. The public MCP URL is the origin plus `/mcp`. Keep both processes running.
 
-The first server start creates `.promptlab-token` beside the server with a cryptographically random 256-bit token. Keep this file private and out of Git. For a managed deployment, set `PROMPTLAB_MCP_TOKEN` through a secret manager instead.
+## First-run owner password
+
+The first server start creates these local private files beside the server:
+
+- `.promptlab-oauth-password`: random owner password used on the OAuth consent page.
+- `.promptlab-oauth-signing-key`: signing key for short-lived access tokens.
+- `.promptlab-oauth-clients.json`: persisted dynamic OAuth client registrations.
+
+Read the owner password locally in PowerShell:
+
+```powershell
+Get-Content .promptlab-oauth-password
+```
+
+Enter that password only in the OAuth consent page opened by ChatGPT. Do not paste it into ChatGPT configuration, messages, GitHub, or support requests. Never share any of the three files. The folder .gitignore excludes these files.
 
 ## Connect in ChatGPT
 
-1. In ChatGPT on the web, open **Plugins** and select **+ → Add custom MCP server** (the exact label may vary by rollout).
+1. In ChatGPT on the web, open **Plugins** and select **+ → Add custom MCP server** (labels can vary by rollout).
 2. Name it **EFAST PromptLab — Google Vids**.
-3. Enter the public HTTPS tunnel URL ending in `/mcp`.
-4. Set authentication to **Bearer token** and paste the contents of `.promptlab-token` as the token.
-5. Review the tool list and risk warning, then create/install the app.
-6. Test with `google_vids_prompt_optimize` using a short sample before relying on it for production.
+3. Enter the public HTTPS MCP URL ending in `/mcp`.
+4. Select **OAuth** authentication (not static Bearer token).
+5. Continue the connection. ChatGPT should discover the protected-resource metadata, register its OAuth client, and open the EFAST PromptLab consent page.
+6. Enter the local owner password from `.promptlab-oauth-password`, then approve.
+7. Review the six discovered tools and the risk warning before creating/installing the app.
 
-ChatGPT connects to the HTTPS tunnel, not to `127.0.0.1`. Do not expose the ESBV Bridge port 3921 or the full ESBV MCP server for this PromptLab-only integration.
+The OAuth authorization server implements authorization-code flow with PKCE S256, dynamic client registration, resource binding, short-lived signed access tokens, and per-request token verification. It is a single-owner local deployment, not a multi-user identity platform. Keep Node and Cloudflare Tunnel updated and do not expose any other local ports.
 
 ## Safety and operational notes
 
-- This MCP endpoint binds to loopback and expects a Bearer token.
+- The MCP server binds to loopback; only the Cloudflare HTTPS tunnel should expose port 8788.
+- Unauthenticated MCP requests receive an RFC 9728 protected-resource metadata challenge.
 - Only PromptLab tools are exposed; there are no tools to publish, follow, upload, or control a browser.
 - The prompt archive remains read-only and untrusted.
 - The Google Vids tool writes a prompt; it does not launch Google Vids or generate a video.
-- The local EFAST dashboard/Bridge must be started separately only if you want to use the full Studio workflow. PromptLab's deterministic functions do not require an external AI API key.
-- A Cloudflare quick tunnel URL may change when restarted. Reconnect/update the ChatGPT app if the URL changes.
-- Keep `.promptlab-token` secret. Revoke/regenerate it if exposed.
+- PromptLab's deterministic functions do not require an external AI API key.
+- A Cloudflare quick-tunnel URL changes when restarted. Update `PROMPTLAB_PUBLIC_URL`, restart the MCP process, and update the ChatGPT plugin URL after the URL changes.
+- Keep the password, signing key, and client registry private. To revoke all existing access, stop the server, remove the client registry and signing key, generate a new owner password, then restart and reconnect.
 
 ## Automated tests
 
-Run `npm test` from `esbv/mcp`. The suite checks Bearer-header parsing, Google Vids prompt formatting, and the HTTP MCP endpoint's authentication and tool discovery.
+Run `npm test` from `esbv/mcp`. The suite checks Bearer parsing, Google Vids prompt formatting, protected-resource and authorization-server metadata, DCR, PKCE, token exchange, unsafe redirect rejection, and authenticated MCP initialization.

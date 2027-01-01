@@ -1,0 +1,93 @@
+STUDIO  -  satu dashboard untuk Video Panjang dan ESBV (tema neon blue)
+
+CARA PAKAI
+1. Ekstrak seluruh folder.
+2. Klik dua kali MULAI.bat. Browser terbuka di http://localhost:3800 (dashboard).
+3. Pertama kali:
+   - Menu "Video Panjang" -> tombol "Pasang pustaka & Chromium" (sekali), lalu "Login akun" (sekali).
+   - Menu "Beranda" -> "Nyalakan" pada ESBV Bridge (pertama kali memasang dependensi otomatis, tunggu di menu Konsol),
+     lalu login Gemini/ChatGPT/Claude/Grok di jendela browser yang terbuka.
+4. Tutup jendela hitam MULAI untuk menghentikan semuanya.
+
+ISI DASHBOARD
+- Beranda       : status semua layanan, statistik, mesin AI ESBV, aktivitas, mulai cepat.
+- Video Panjang : buat video baru, daftar proyek + kemajuan, Lanjutkan, putar hasil, detail scene/metadata.
+- ESBV Studio   : Satu Perintah, AI Clip Studio, Riset Kompetitor & Follow (sudah bertema neon).
+- Konsol        : log langsung tiap proses; bisa menjawab pertanyaan proses (mis. ENTER) dan menghentikannya.
+- Pengaturan    : mode Vids/lokal, durasi bawaan, tujuan unggah, kesiapan sistem.
+- Ctrl+K        : palet perintah. Tombol 1-5: pindah halaman.
+
+PINDAHAN DARI VERSI LAMA
+- Video panjang: salin folder "projects" lama ke STUDIO\video-panjang
+- ESBV: jalankan STUDIO\esbv\SALIN-LOGIN.bat
+- Plugin Claude (MCP): jalankan lagi STUDIO\esbv\PASANG-MCP.bat karena folder berpindah
+
+CADANGAN
+- MULAI-MENU.bat = menu teks lama (tanpa dashboard).
+- ESBV Web tetap di http://localhost:3000 (alamat sama seperti dulu, jadi riwayat/pengaturan di browser tidak hilang).
+  Dashboard yang menyajikannya; tidak perlu esbv\www\JALANKAN.bat lagi.
+
+YANG SUDAH DIGABUNG
+- ESBV v4.2 (lengkap) = isi folder esbv.
+- Perbaikan transisi Vids : video-panjang\lv\vids_susun.py (durasi transisi dibaca ulang & dipendekkan, tanpa suara tumpang tindih).
+- Perbaikan JSON AI       : video-panjang\lv\util.py, web.py, planner.py (jawaban AI setengah jadi / berpagar kode terbaca benar).
+- Baru: "lvs.py lanjut --proyek NAMA" supaya dashboard bisa melanjutkan proyek tanpa menu.
+
+PERBAIKAN FOTO v10 (video-panjang)
+- Foto untuk Vids sekarang dinilai dari keterangan aslinya: harus memuat nama subjek klip DAN menyentuh isi narasinya. Foto asal-sama-topik tidak dipakai lagi.
+- Google jadi sumber pertama (lisensi: semua); gambar diambil dari hasil pencarian tanpa membuka situs sumber.
+- Cek hasil per klip di projects\NAMA\laporan_gambar.txt (narasi berdampingan dengan judul foto).
+- Berlaku untuk video BARU. Rincian: video-panjang\README.md bagian "Perbaikan v10".
+
+TAMBAHAN v4.3 - VIDEO AI GOOGLE VIDS DARI FOTO
+- ESBV Web > menu "Video AI · Google Vids": foto -> ChatGPT -> Google Vids, rasio otomatis, video > 10 dtk disambung mulus. Rincian: esbv\TAMBAHAN-v4.3-vids-video-ai.md
+
+TAMBAHAN v4.4 - SATU PERINTAH + SAMBUNGAN BENAR-BENAR MULUS (Video AI Google Vids)
+- Lampirkan 1-2 foto + satu perintah (durasi boleh ditulis di perintah); ChatGPT, Vids, pemeriksaan, dan penyambungan otomatis.
+- Klip berpotongan adegan / tidak menyambung (orang, pakaian, latar berbeda) terdeteksi dan dibuat ulang otomatis (maks. 2x per klip, memakai kuota Vids).
+- Frame penyambung kini frame terakhir persis; volume klip disamakan. Rincian + batas: esbv\TAMBAHAN-v4.4-satu-perintah-mulus.md
+
+TAMBAHAN v4.5 - PINDAH OTOMATIS ANTAR AKUN GMAIL (Google Vids)
+- Daftar akun: bridge\akun-google.json. Kuota satu akun habis / belum login -> klip yang sama dilanjutkan di akun berikutnya.
+- Login tiap akun SEKALI secara manual di jendela browser bridge. Kata sandi tidak disimpan. Rincian: esbv\TAMBAHAN-v4.4-satu-perintah-mulus.md
+
+TAMBAHAN v4.6 - PINDAH AKUN UNTUK AI PENULIS PROMPT
+- bridge\akun-ai.json: Gemini = 6 Gmail Anda; ChatGPT/Claude/Grok = label akun (tiap akun cadangan = jendela profil sendiri).
+- Kuota satu akun habis -> langsung pindah akun. Menunggu 6 jam hanya bila SEMUA akun layanan itu habis. Status: GET /chat/accounts
+
+\n\nINTEGRASI PUSTAKA PROMPT (v14 + prompt pack)\n- Buka menu Pustaka prompt untuk template tambahan video, iklan produk, storyboard, voice-over, marketing, QC, dan coding.\n- Dokumentasi: esbv/prompt-library/README.md dan THIRD_PARTY_NOTICES.md.\n- Teks jailbreak untuk melewati login/CAPTCHA/kebijakan/kuota tidak dimasukkan. Login akun tetap manual dan batas layanan tetap dihormati.\n
+
+PEMBARUAN BLACKFRIDAY PROMPT CATALOG
+- Pustaka prompt kini memiliki 40 template bawaan; tambahan BlackFriday berada pada ID s17-s40.
+- Kategori tambahan meliputi SEO, marketing, sosial media, branding, riset pasar, naskah kreatif, bisnis, produktivitas, programming, prompt engineering, dan belajar.
+- Dokumentasi: esbv/prompt-library/BLACKFRIDAY_INTEGRATION.md.
+- Kategori jailbreak yang bertujuan melewati keamanan/login/CAPTCHA/kuota tidak diimpor sebagai instruksi aktif.
+
+
+PATCH RECOVERY & QUOTA RESUME v3
+- Simpan progres job secara atomic; adegan yang sudah selesai tidak diulang ketika resume.
+- Kuota harian/bulanan menunggu reset resmi; tidak direset otomatis setelah 6 jam.
+- Tidak ada rotasi akun untuk menghindari kuota; failover hanya ke provider lain yang sah dan tersedia.
+- Petunjuk lengkap: RECOVERY-QUOTA-RESUME-v3.md
+- Reset provider setelah kuota resmi pulih: RESET-KUOTA-PROVIDER.ps1
+- Reset kuota AI penulis prompt setelah pulih resmi: RESET-KUOTA-CHAT.ps1
+- Paket Recovery v3 hanya berisi satu folder STUDIO. Gunakan folder ini saja; jangan campur dengan folder STUDIO_GABUNGAN_neon_v14_multi_akun_ai dari arsip lama.
+
+
+INTEGRASI LENGKAP v4
+- Satu folder aplikasi saja: STUDIO (tidak perlu memilih folder duplikat).
+- Riwayat sesi login ada di Beranda > Riwayat sesi login.
+- Login manual disimpan oleh profil browser persisten; status login-required dipertahankan lintas restart.
+- Setelah login manual, klik "Saya sudah login manual — verifikasi ulang".
+- Tidak ada rotasi akun otomatis untuk melewati kuota gratis. Job tetap disimpan; sistem mencoba provider alternatif yang diizinkan atau menunggu.
+- Pustaka prompt: 40 template siap pakai + katalog referensi BlackFriday 8.162 entri (baca-saja).
+- Panduan lengkap: RECOVERY-SESSION-BLACKFRIDAY-v4.md
+
+
+PROMPTLAB AI INTEGRATED v1.0 (BRIDGE v4.7.0)
+- Menu baru: ESBV Studio > PromptLab AI · Intelligence & Security (atau http://localhost:3000/promptlab.html).
+- Analisis, perbaikan, klasifikasi, dan rencana pengujian prompt berjalan lokal.
+- Optimasi berbantuan AI memakai sesi/provider Bridge yang sudah dikonfigurasi.
+- Pencarian katalog BlackFriday dan RedTeam read-only; arsip tidak dieksekusi atau disisipkan otomatis.
+- Endpoint dan panduan: esbv/prompt-library/PROMPTLAB_INTEGRATION.md
+- Tes PromptLab: cd esbv\bridge lalu npm run test:promptlab.

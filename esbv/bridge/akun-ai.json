@@ -1,0 +1,14 @@
+{
+  "_catatan": "Daftar profil/provider yang dikonfigurasi. Sistem memakai satu profil terpilih per provider dan tidak merotasi akun untuk melewati kuota gratis. Sesi login disimpan oleh profil browser persisten; kata sandi tidak disimpan.",
+  "gemini": [
+    "agus.darsana@gmail.com",
+    "grosir.blackhawk@gmail.com",
+    "ainkbray74@gmail.com",
+    "info.kpbb2026@gmail.com",
+    "omc.kai2026@gmail.com",
+    "cws.cibiru@gmail.com"
+  ],
+  "chatgpt": [],
+  "claude": [],
+  "grok": []
+}

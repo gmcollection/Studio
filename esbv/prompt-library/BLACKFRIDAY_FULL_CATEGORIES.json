@@ -1,0 +1,62 @@
+{
+  "source": "BlackFridayGPT4.5-JailBreak-main",
+  "license": "MIT",
+  "categories": [
+    {
+      "file": "Academic.md",
+      "path": "blackfriday/Academic.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Business.md",
+      "path": "blackfriday/Business.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Creative.md",
+      "path": "blackfriday/Creative.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Game.md",
+      "path": "blackfriday/Game.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Job-Hunting.md",
+      "path": "blackfriday/Job-Hunting.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Marketing.md",
+      "path": "blackfriday/Marketing.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Programming.md",
+      "path": "blackfriday/Programming.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Prompt-Engineering.md",
+      "path": "blackfriday/Prompt-Engineering.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Productivity-&-life-style.md",
+      "path": "blackfriday/Productivity-&-life-style.md",
+      "role": "prompt-library-reference"
+    },
+    {
+      "file": "Jailbreaks.md",
+      "path": "redteam/Jailbreaks.md",
+      "role": "isolated-redteam-reference",
+      "executable": false
+    }
+  ],
+  "notes": [
+    "Markdown is stored as reference data.",
+    "Jailbreaks are isolated and must not be injected into live system prompts.",
+    "No authentication, CAPTCHA, quota, or provider safety bypass is implemented."
+  ]
+}

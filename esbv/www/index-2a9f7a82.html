@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ESBV">
+<meta name="color-scheme" content="light">
+<title>ESBV — Multi AI Creator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<style>
+.orch{max-width:820px;margin:0 auto;padding:1.25rem 1rem 4rem}
+.orch-hero{text-align:center;margin-bottom:1.5rem}
+.orch-hero .eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:.4rem}
+.orch-hero h1{font-size:1.55rem;line-height:1.25;margin:0 0 .5rem;font-weight:700}
+.orch-hero p{opacity:.75;font-size:.95rem;margin:0 auto;max-width:34rem}
+.orch-box{background:var(--card,#122);border:1px solid var(--border,#2a3a3a);border-radius:16px;padding:1rem;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.orch-box textarea{width:100%;min-height:96px;resize:vertical;border:0;background:transparent;color:inherit;font:inherit;line-height:1.45;outline:none}
+.orch-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.75rem}
+.orch-actions .b-primary{background:linear-gradient(135deg,#0d9488,#059669);color:#fff;border:0;padding:.55rem 1.1rem;border-radius:999px;font-weight:600;cursor:pointer}
+.orch-actions .b-primary:disabled{opacity:.5;cursor:not-allowed}
+.orch-actions .b{background:transparent;border:1px solid var(--border,#2a3a3a);color:inherit;padding:.45rem .9rem;border-radius:999px;cursor:pointer;font-size:.85rem}
+.att-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.att-chip{display:inline-flex;align-items:center;gap:.45rem;max-width:100%;padding:.3rem .4rem;border:1px solid var(--border,#2a3a3a);border-radius:10px;font-size:.8rem}
+.att-chip img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.att-name{max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:.2rem .35rem}
+.orch-box.att-drag{outline:2px dashed #0d9488;outline-offset:3px}
+.orch-examples{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.85rem;justify-content:center}
+.orch-examples button{font-size:.78rem;padding:.3rem .7rem;border-radius:999px;border:1px dashed var(--border,#2a3a3a);background:transparent;color:inherit;cursor:pointer;opacity:.85}
+.orch-examples button:hover{opacity:1;border-style:solid}
+.orch-status{margin-top:1.25rem;font-size:.88rem}
+.orch-status .prov{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .55rem;border-radius:999px;background:rgba(13,148,136,.15);font-size:.78rem;margin-bottom:.5rem}
+.orch-steps{list-style:none;padding:0;margin:.75rem 0 0}
+.orch-steps li{display:flex;gap:.6rem;align-items:flex-start;padding:.4rem 0;border-bottom:1px solid rgba(127,127,127,.12)}
+.orch-steps li .dot{width:10px;height:10px;border-radius:50%;margin-top:.35rem;flex-shrink:0;background:#555}
+.orch-steps li.running .dot{background:#0d9488;box-shadow:0 0 0 3px rgba(13,148,136,.25)}
+.orch-steps li.done .dot{background:#059669}
+.orch-steps li.error .dot{background:#dc2626}
+.orch-log{max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:.75rem;opacity:.7;margin-top:.5rem;white-space:pre-wrap}
+.orch-result{margin-top:1.25rem}
+.orch-result pre{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.2);padding:1rem;border-radius:12px;font-size:.82rem;max-height:55vh;overflow:auto;line-height:1.45}
+.orch-result .bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem}
+.keys-panel{margin-top:1.5rem;padding:1rem;border:1px solid var(--border,#2a3a3a);border-radius:14px}
+.keys-panel h3{margin:0 0 .6rem;font-size:.95rem}
+.keys-grid{display:grid;gap:.75rem}
+@media(min-width:640px){.keys-grid{grid-template-columns:1fr 1fr}}
+.key-card{border:1px solid var(--border,#2a3a3a);border-radius:10px;padding:.65rem .75rem}
+.key-card h4{margin:0 0 .35rem;font-size:.85rem;display:flex;justify-content:space-between;align-items:center}
+.key-card input{width:100%;font-size:.8rem;padding:.35rem .5rem;border-radius:6px;border:1px solid var(--border,#2a3a3a);background:transparent;color:inherit}
+.key-card .row{display:flex;gap:.35rem;margin-top:.35rem}
+.key-card .row button{font-size:.75rem;padding:.25rem .5rem}
+.key-list{font-size:.75rem;margin-top:.35rem;opacity:.8}
+.key-list span{display:inline-block;margin:.1rem .25rem .1rem 0;padding:.1rem .4rem;border-radius:4px;background:rgba(127,127,127,.15)}
+.key-list span.dead{opacity:.45;text-decoration:line-through}
+.alive-pill{font-size:.75rem;padding:.15rem .5rem;border-radius:999px;background:rgba(5,150,105,.2);color:#059669}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="side" class="side">
+    <div class="brand"><img src="icon-192.png" width="40" height="40" alt=""><span>ESBV<small>MULTI AI CREATOR</small></span></div>
+    <button class="newchat" data-act="new">＋ Percakapan baru</button>
+    <nav class="nav">
+      <button data-view="home" class="on">⚡ Satu Perintah</button>
+      <button data-view="konten">Studio Multifungsi UMKM</button>
+      <button data-view="video">Studio video</button>
+      <button onclick="location.href='repurpose.html'">AI Clip Studio · Clipo</button>
+      <button onclick="location.href='growth.html'">Riset Kompetitor &amp; Follow</button>
+      <button data-view="vidsai">Video AI · Google Vids</button>
+      <button data-view="episode">Produksi episode (otomatis)</button>
+      <button data-view="chat">Chat</button>
+      <button data-view="tools">Alat AI</button>
+      <button data-view="library">Pustaka prompt</button>
+      <button data-view="studio">Studio &amp; pengaturan</button>
+    </nav>
+    <div class="hist-h">TERAKHIR</div>
+    <div id="hist" class="hist"></div>
+    <div class="side-foot"><span class="dot"></span><span id="foot">Riwayat tersimpan lokal</span></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <button id="menu" class="icon" aria-label="Buka menu">☰</button>
+      <span id="crumb" class="crumb"></span>
+      <span id="chip" class="chip"></span>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p style="padding:2rem">ESBV membutuhkan JavaScript aktif.</p></noscript>
+<script src="app.js" defer></script>
+<script src="provider.js" defer></script>
+<script src="orchestrator.js" defer></script>
+<script src="studio.js" defer></script>
+<script src="video.js" defer></script>
+<script src="production.js" defer></script>
+<script src="vidsai.js" defer></script>
+<script src="konten.js" defer></script>
+<script src="scenereview.js" defer></script>
+<script src="lampiran.js" defer></script>
+<script src="home.js" defer></script>
+</body>
+</html>

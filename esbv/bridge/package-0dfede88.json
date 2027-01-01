@@ -1,0 +1,23 @@
+{
+  "name": "esbv-bridge",
+  "version": "4.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Local automation bridge with persistent user sessions, checkpoints, and compliant provider failover",
+  "scripts": {
+    "start": "node server.mjs",
+    "install-browser": "npx playwright install chromium",
+    "test": "node test/promptkit.test.mjs && node test/capture.test.mjs && node test/repurpose.test.mjs && node test/perbaikan.test.mjs && node test/growth.test.mjs && node test/follow-driver.test.mjs && node test/failover.test.mjs && node test/vidsai.test.mjs && node test/chat-akun.test.mjs",
+    "test:prompt": "node test/promptkit.test.mjs",
+    "test:capture": "node test/capture.test.mjs",
+    "test:repurpose": "node test/repurpose.test.mjs && node test/perbaikan.test.mjs",
+    "test:growth": "node test/growth.test.mjs",
+    "test:failover": "node test/failover.test.mjs && node test/vidsai.test.mjs",
+    "test:vids": "node test/vidsai.test.mjs",
+    "test:akun": "node test/chat-akun.test.mjs",
+    "test:driver": "node test/follow-driver.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

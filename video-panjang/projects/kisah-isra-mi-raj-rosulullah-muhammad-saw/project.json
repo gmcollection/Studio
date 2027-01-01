@@ -1,0 +1,58 @@
+{
+  "title": "Kisah Isra Mi'raj Rosulullah Muhammad SAW",
+  "topic": "Kisah Isra Mi'raj Rosulullah Muhammad SAW",
+  "minutes": 1,
+  "subtitle": "",
+  "done": [
+    "rencana"
+  ],
+  "opsi": {
+    "topik": "Kisah Isra Mi'raj Rosulullah Muhammad SAW",
+    "judul": "Kisah Isra Mi'raj Rosulullah Muhammad SAW",
+    "menit": 1,
+    "naskah": "C:\\Users\\ASUS\\AppData\\Local\\Temp\\studio-naskah-1798813190059.txt",
+    "unggah": "privat"
+  },
+  "script": "buat video nya lengkap dengan teks kutipan hadist bacaan arab dan arti nya",
+  "scenes": [
+    {
+      "id": 1,
+      "narration": "buat video nya lengkap dengan teks kutipan hadist bacaan arab dan arti nya",
+      "section": "Pembahasan",
+      "title": "",
+      "visual": "Documentary illustration related to: buat video nya lengkap dengan teks kutipan hadist bacaan arab dan arti nya",
+      "overlay": ""
+    }
+  ],
+  "sections": [
+    {
+      "title": "Pembahasan",
+      "ids": [
+        1
+      ],
+      "points": []
+    }
+  ],
+  "closing": "",
+  "vids": {
+    "url": "",
+    "suara": [],
+    "gambar": [],
+    "mulai": 0,
+    "transisi": false,
+    "sambungan": [],
+    "klip": [
+      {
+        "id": 1,
+        "scene": 1,
+        "bagian": 1,
+        "dari": 1,
+        "narration": "buat video nya lengkap dengan teks kutipan hadist bacaan arab dan arti nya",
+        "visual": "Documentary illustration related to: buat video nya lengkap dengan teks kutipan hadist bacaan arab dan arti nya",
+        "title": "",
+        "jenis": "ilustrasi",
+        "wajib": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ec8ebe40-3b8d-41b1-af54-1422e13907de",
+  "filename": "sample.mp4",
+  "info": {
+    "duration": 12,
+    "width": 640,
+    "height": 360
+  },
+  "status": "ready",
+  "clips": [
+    {
+      "index": 1,
+      "start": 0,
+      "duration": 8,
+      "file": "clip-01.mp4",
+      "url": "/repurpose/ec8ebe40-3b8d-41b1-af54-1422e13907de/clip-01.mp4",
+      "width": 1080,
+      "height": 1920,
+      "size": 1424025
+    },
+    {
+      "index": 2,
+      "start": 8,
+      "duration": 4,
+      "file": "clip-02.mp4",
+      "url": "/repurpose/ec8ebe40-3b8d-41b1-af54-1422e13907de/clip-02.mp4",
+      "width": 1080,
+      "height": 1920,
+      "size": 696351
+    }
+  ],
+  "createdAt": "2026-12-28T03:53:41.712Z",
+  "aspect": "9:16",
+  "updatedAt": "2026-12-28T03:53:46.123Z"
+}

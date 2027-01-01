@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESBV · Riset Kompetitor &amp; Follow</title>
+<link rel="stylesheet" href="app.css">
+<style>
+:root{color-scheme:dark}
+.gr{max-width:1180px;margin:auto;padding:26px 16px 70px}
+.gr h1{font-size:clamp(24px,3.6vw,38px);margin:6px 0}
+.gr h2{font-size:1.05rem;margin:0 0 10px}
+.gr p,.muted{color:var(--muted,#9ca3af);font-size:13px}
+.box{background:var(--card,#151b20);border:1px solid var(--border,#303941);border-radius:16px;padding:16px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gr label{display:block;font-size:13px;margin:10px 0 5px}
+.gr input[type=text],.gr input[type=number],.gr select,.gr textarea{width:100%;padding:10px;border:1px solid var(--border,#39434b);border-radius:9px;background:#101619;color:inherit;font:inherit}
+.gr textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin:4px 12px 4px 0}
+.btn{border:0;border-radius:9px;padding:10px 15px;background:#10a38f;color:#fff;font-weight:700;cursor:pointer}
+.btn.sec{background:transparent;border:1px solid var(--border,#39434b);color:inherit;font-weight:500}
+.btn.warn{background:#b45309}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{background:#2a2412;border:1px solid #5a4a1a;color:#e8d9a0;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.log{background:#0c1114;border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;color:#a7b6bd;margin-top:10px}
+.tw{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid rgba(127,127,127,.18);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted,#9ca3af);font-weight:600}
+.sc{display:inline-block;min-width:34px;text-align:center;padding:2px 6px;border-radius:999px;font-weight:700;font-size:12px;background:#183a36;color:#8de1d1}
+.sc.mid{background:#3a3418;color:#e6d68a}.sc.low{background:#2a2a2a;color:#999}
+.pill{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(127,127,127,.2)}
+.pill.approved{background:#1d3a5a;color:#9cc7f5}.pill.followed{background:#17402e;color:#8de1b0}.pill.failed{background:#4a1f1f;color:#f5a3a3}.pill.unverified{background:#4a3a1f;color:#f5d09c}
+.cnt{display:inline-block;padding:6px 10px;border:1px solid var(--border,#39434b);border-radius:10px;font-size:12px;margin:3px 6px 3px 0}
+.bar{padding:9px 12px;border-radius:9px;background:#102a28;color:#8de1d1;font-size:13px}
+.bar.err{background:#351a1a;color:#ffb3b3}
+.setg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+</style></head><body><main class="gr">
+<div class="muted">ESBV / GROWTH</div>
+<h1>Riset kompetitor &amp; follow terkontrol</h1>
+<p>Cari akun satu niche di semua media sosial, nilai kemiripannya, setujui yang cocok, lalu follow pelan-pelan lewat browser bridge yang sudah login.</p>
+<div id="conn" class="bar" style="margin:10px 0">Menghubungkan ke bridge…</div>
+<div class="note"><b>Baca dulu:</b> instagram, TikTok, YouTube, Facebook, dan X membatasi follow otomatis dan bisa membatasi atau memblokir akun yang dianggap bot. Karena itu ESBV hanya mem-follow akun yang kamu <b>setujui</b>, memakai batas harian, jeda acak, jam aktif, dan berhenti sendiri jika muncul captcha atau pembatasan. Mulai dari <b>uji coba</b> dan jumlah kecil. Risiko tetap ada pada akunmu.</div>
+
+<section class="box"><h2>1 · Cari akun serupa</h2>
+<div class="grid2"><div><label for="niche">Niche / topik utama</label><input id="niche" type="text" placeholder="contoh: celana tactical, seragam PDL">
+<label for="kw">Kata kunci tambahan (pisahkan koma atau baris baru)</label><textarea id="kw" placeholder="pakaian lapangan, outdoor, konveksi seragam"></textarea></div>
+<div><label>Platform</label><div id="searchPlats"></div>
+<label class="chk"><input type="checkbox" id="expand" checked> Perluas kata kunci dengan AI (butuh Gemini login di bridge)</label>
+<label for="qpp">Kata kunci per platform (1–8)</label><input id="qpp" type="number" min="1" max="8" value="4"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="btnSearch">🔎 Cari akun</button><button class="btn sec" id="btnSearchStop" disabled>Hentikan</button><span class="muted" id="searchInfo"></span></div>
+<div class="log" id="searchLog" hidden></div></section>
+
+<section class="box"><h2>2 · Kandidat &amp; persetujuan</h2>
+<div class="row"><select id="fPlat" style="width:auto"><option value="">Semua platform</option></select>
+<select id="fStatus" style="width:auto"><option value="">Semua status</option><option value="new">Baru</option><option value="approved">Disetujui</option><option value="skipped">Dilewati</option><option value="followed">Sudah di-follow</option><option value="failed">Gagal</option></select>
+<input id="fScore" type="number" min="0" max="100" value="0" style="width:90px" title="Skor minimum"><input id="fQ" type="text" placeholder="cari nama/handle" style="width:180px">
+<button class="btn sec" id="btnReload">Muat ulang</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnApprove">✔ Setujui terpilih</button><button class="btn sec" id="btnSkip">Lewati terpilih</button><button class="btn sec" id="btnApproveAuto">Setujui semua baru dengan skor ≥ filter</button><a class="btn sec" id="btnCsv" style="text-decoration:none" href="#">Unduh CSV</a><button class="btn sec" id="btnClear">Hapus yang dilewati</button></div>
+<div class="row" style="margin-top:10px"><select id="aPlat" style="width:auto"></select><input id="aHandle" type="text" placeholder="@handle atau URL profil kompetitor" style="flex:1;min-width:200px"><button class="btn sec" id="btnAdd">＋ Tambah manual</button></div>
+<div class="muted" id="candInfo" style="margin-top:8px"></div>
+<div class="tw"><table><thead><tr><th><input type="checkbox" id="chkAll"></th><th>Skor</th><th>Platform</th><th>Akun</th><th>Followers</th><th>Cuplikan</th><th>Status</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+
+<section class="box"><h2>3 · Follow otomatis (hanya akun disetujui)</h2>
+<div id="followPlats"></div>
+<div class="row" style="margin-top:8px"><label class="chk" style="margin:0">Jumlah maks. sekali jalan <input id="limit" type="number" min="1" max="200" value="10" style="width:80px;margin-left:6px"></label>
+<label class="chk"><input type="checkbox" id="dry" checked> Uji coba (cek tombol Follow, tidak mengklik)</label></div>
+<div class="row" style="margin-top:10px"><button class="btn warn" id="btnFollow">▶ Mulai</button><button class="btn sec" id="btnFollowStop" disabled>Hentikan</button><span class="muted" id="followInfo"></span></div>
+<div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid #2a3340"><b>Follow langsung</b><select id="nPlat" style="width:auto"></select><input id="nHandle" type="text" placeholder="@handle atau URL profil" style="flex:1;min-width:200px"><button class="btn warn" id="btnNow">▶ Follow sekarang</button><label class="chk" style="margin:0"><input type="checkbox" id="nDry"> uji coba</label><span class="muted" id="nowInfo"></span></div>
+<div id="today" style="margin-top:10px"></div>
+<div class="log" id="followLog" hidden></div></section>
+
+<section class="box"><h2>4 · Pengaturan pengaman</h2>
+<div class="setg" id="capGrid"></div>
+<div class="setg" style="margin-top:6px">
+<div><label>Jeda min (detik, ≥10)</label><input id="sMin" type="number"></div><div><label>Jeda maks (detik)</label><input id="sMax" type="number"></div>
+<div><label>Jam aktif dari</label><input id="sFrom" type="number" min="0" max="23"></div><div><label>Jam aktif sampai</label><input id="sTo" type="number" min="1" max="24"></div>
+<div><label>Berhenti setelah gagal beruntun</label><input id="sFail" type="number" min="1" max="10"></div></div>
+<label>Akun milikmu sendiri (tidak akan jadi kandidat) — pisahkan koma</label><input id="sOwn" type="text" placeholder="gmcstore.id, efast_buildingsystem">
+<div class="row" style="margin-top:10px"><button class="btn" id="btnSave">Simpan pengaturan</button><span class="muted" id="saveInfo"></span></div></section>
+
+<section class="box" id="foBox"><h2>5 · Failover — jangan menunggu sia-sia</h2>
+<p>Bila provider yang sedang dipakai gagal atau kuotanya habis, job <b>langsung pindah ke provider berikutnya dan MELANJUTKAN dari adegan yang sedang dikerjakan</b> (adegan yang sudah jadi tidak diulang; hasil akhir dirakit berurutan). Hanya bila <b>semua provider sudah dicoba dan gagal</b> (batas di bawah) pekerjaan itu <b>dihentikan (diparkir)</b> dan bridge mengerjakan pekerjaan lain yang tidak butuh generate: <b>posting</b> video yang sudah kamu setujui di QC, lalu <b>follow</b> akun kompetitor yang sudah disetujui (semua pengaman di atas tetap berlaku). Pekerjaan yang diparkir dicoba lagi otomatis.</p>
+<div id="foState" class="bar" style="margin:10px 0">Memuat status failover…</div>
+<div class="setg">
+<div><label>Berhenti setelah gagal beruntun TANPA provider cadangan (1–24)</label><input id="foFail" type="number" min="1" max="24"></div>
+<div><label>Coba lagi job parkir setelah (menit)</label><input id="foPark" type="number" min="1" max="1440"></div>
+<div><label>Maks. parkir sebelum menunggu kamu</label><input id="foMaxParks" type="number" min="0" max="20"></div>
+<div><label>Provider istirahat &gt; (detik) = parkir</label><input id="foWait" type="number" min="0" max="1800"></div>
+<div><label>Follow per putaran (1–100)</label><input id="foLimit" type="number" min="1" max="100"></div></div>
+<div style="margin-top:8px"><label class="chk"><input type="checkbox" id="foOn"> Failover aktif</label>
+<label class="chk"><input type="checkbox" id="foPub"> Posting video yang sudah disetujui QC</label>
+<label class="chk"><input type="checkbox" id="foAuto"> …dan klik Publish/Post otomatis (kalau mati: hanya mengisi form, kamu yang menekan Post)</label>
+<label class="chk"><input type="checkbox" id="foFol"> Follow akun kompetitor yang sudah disetujui</label></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="foSave">Simpan</button><button class="btn sec" id="foRun">Kerjakan pekerjaan cadangan sekarang</button><span class="muted" id="foInfo"></span></div>
+<div class="log" id="foLog" hidden></div></section>
+
+<div class="row"><a href="index.html" class="btn sec" style="text-decoration:none">← Kembali ke ESBV</a><span class="muted">Bridge lokal: http://127.0.0.1:3921</span></div>
+</main>
+<script>
+const B='http://127.0.0.1:3921';const $=s=>document.querySelector(s);
+const LBL={instagram:'Instagram',tiktok:'TikTok',youtube:'YouTube',facebook:'Facebook',x:'X'};
+let ST=null,formReady=false,selected=new Set();
+// semua teks dari hasil scraping disisipkan lewat textContent / atribut aman — tidak pernah innerHTML
+function el(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k in e)e[k]=v;else e.setAttribute(k,v)}for(const c of kids)e.append(c);return e}
+const safeUrl=u=>/^https:\/\//.test(u)?u:'#';
+async function api(path,body){const o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};const r=await fetch(B+path,o);const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw Error(j.error||('HTTP '+r.status));return j}
+function checks(box,name,plats,on=true){box.replaceChildren(...plats.map(p=>el('label',{class:'chk'},el('input',{type:'checkbox',value:p,name,checked:on}),LBL[p]||p)))}
+const picked=name=>[...document.querySelectorAll(`input[name=${name}]:checked`)].map(i=>i.value);
+function setBar(t,err){const c=$('#conn');c.textContent=t;c.classList.toggle('err',!!err)}
+
+function initForm(s){
+  checks($('#searchPlats'),'sp',s.platforms);checks($('#followPlats'),'fp',s.platforms);
+  for(const id of['#fPlat']){for(const p of s.platforms)$(id).append(el('option',{value:p,text:LBL[p]}))}
+  $('#aPlat').replaceChildren(...s.platforms.map(p=>el('option',{value:p,text:LBL[p]})));$('#nPlat').replaceChildren(...s.platforms.map(p=>el('option',{value:p,text:LBL[p]})));
+  const g=$('#capGrid');g.replaceChildren(...s.platforms.map(p=>el('div',{},el('label',{text:`Batas harian ${LBL[p]} (maks ${s.hardMax[p]})`}),el('input',{type:'number',min:0,max:s.hardMax[p],id:'cap_'+p}))));
+  fillSettings(s.settings);formReady=true}
+function fillSettings(c){for(const p of Object.keys(c.dailyCap))$('#cap_'+p).value=c.dailyCap[p];$('#sMin').value=c.delayMinSec;$('#sMax').value=c.delayMaxSec;$('#sFrom').value=c.hourFrom;$('#sTo').value=c.hourTo;$('#sFail').value=c.maxFailStreak;$('#sOwn').value=(c.ownHandles||[]).join(', ')}
+
+function render(s){
+  ST=s;if(!formReady)initForm(s);
+  const sr=s.search,fo=s.follow;
+  $('#btnSearch').disabled=!!(sr&&sr.running)||!!(fo&&fo.running);$('#btnSearchStop').disabled=!(sr&&sr.running);
+  $('#btnFollow').disabled=!!(sr&&sr.running)||!!(fo&&fo.running);$('#btnFollowStop').disabled=!(fo&&fo.running);
+  $('#searchInfo').textContent=sr?(sr.running?'Sedang mencari… (jendela browser bridge akan bergerak sendiri)':(sr.error?'Error: '+sr.error:`Selesai · ${sr.summary.added||0} kandidat baru`)):'';
+  $('#followInfo').textContent=fo?(fo.running?'Sedang berjalan…':(fo.error?'Error: '+fo.error:'Terakhir selesai')):(s.inWindow?'':'Saat ini di luar jam aktif.');
+  for(const[id,j]of[['#searchLog',sr],['#followLog',fo]]){const e=$(id);if(j&&j.log.length){e.hidden=false;e.textContent=j.log.join('\n');e.scrollTop=e.scrollHeight}}
+  const t=$('#today');t.replaceChildren(...s.platforms.map(p=>{const x=s.today[p];const b=s.blocked[p];return el('span',{class:'cnt',text:`${LBL[p]}: ${x.done}/${x.cap} hari ini`+(b?' · DIJEDA (dibatasi)':'')})}));
+  setBar(`Bridge tersambung · ${Object.values(s.counts).reduce((a,c)=>a+Object.values(c).reduce((x,y)=>x+y,0),0)} kandidat tersimpan`+(s.inWindow?'':' · di luar jam aktif follow'))}
+
+async function loadCands(){
+  const q=new URLSearchParams({platform:$('#fPlat').value,status:$('#fStatus').value,minScore:$('#fScore').value||0,q:$('#fQ').value});
+  for(const[k,v]of[...q])if(!v)q.delete(k);
+  const j=await api('/growth/candidates?'+q);
+  $('#candInfo').textContent=`${j.total} kandidat cocok${j.total>j.candidates.length?` (menampilkan ${j.candidates.length} teratas)`:''}`;
+  $('#tbody').replaceChildren(...j.candidates.map(c=>{
+    const cb=el('input',{type:'checkbox',checked:selected.has(c.id)});cb.onchange=()=>{cb.checked?selected.add(c.id):selected.delete(c.id)};
+    const cls=c.score>=50?'':c.score>=25?'mid':'low';
+    return el('tr',{},el('td',{},cb),el('td',{},el('span',{class:'sc '+cls,text:c.score})),el('td',{text:LBL[c.platform]||c.platform}),
+      el('td',{},el('a',{href:safeUrl(c.url),target:'_blank',rel:'noopener noreferrer',text:'@'+c.handle.replace(/^@/,'')}),el('div',{class:'muted',text:c.name})),
+      el('td',{text:c.followers!=null?Intl.NumberFormat('id-ID').format(c.followers):'—'}),el('td',{class:'muted',text:c.snippet.slice(0,110)}),
+      el('td',{},el('span',{class:'pill '+c.status,text:c.status+(c.note?' · '+c.note.slice(0,40):'')})))}));
+}
+async function setStatus(status,extra){const ids=[...selected];if(!extra&&!ids.length)return alert('Centang kandidat dulu.');const j=await api('/growth/candidates/status',{status,ids,...extra});selected.clear();$('#chkAll').checked=false;await loadCands();setBar(`${j.changed} kandidat diubah menjadi "${status}".`)}
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){setBar(e.message,true)}};
+
+$('#btnSearch').onclick=guard(async()=>{const plats=picked('sp');if(!plats.length)return alert('Pilih minimal satu platform.');
+  await api('/growth/search',{niche:$('#niche').value,keywords:$('#kw').value,platforms:plats,expand:$('#expand').checked,queriesPerPlatform:+$('#qpp').value||4});await poll()});
+$('#btnSearchStop').onclick=guard(()=>api('/growth/search/stop',{}));
+$('#btnReload').onclick=guard(loadCands);
+['#fPlat','#fStatus'].forEach(i=>$(i).onchange=guard(loadCands));$('#fQ').oninput=guard(loadCands);$('#fScore').onchange=guard(loadCands);
+$('#chkAll').onchange=e=>{document.querySelectorAll('#tbody input[type=checkbox]').forEach(c=>{c.checked=e.target.checked;c.onchange()})};
+$('#btnApprove').onclick=guard(()=>setStatus('approved'));$('#btnSkip').onclick=guard(()=>setStatus('skipped'));
+$('#btnApproveAuto').onclick=guard(()=>{const m=+$('#fScore').value||0;if(m<20&&!confirm('Skor minimum rendah ('+m+'). Yakin setujui banyak akun kurang relevan?'))return;return setStatus('approved',{minScore:m,platform:$('#fPlat').value||undefined})});
+$('#btnClear').onclick=guard(async()=>{if(!confirm('Hapus semua kandidat berstatus "dilewati"?'))return;await api('/growth/candidates/clear',{status:'skipped'});await loadCands()});
+$('#btnCsv').onclick=e=>{e.preventDefault();location.href=B+'/growth/export.csv'};
+$('#btnAdd').onclick=guard(async()=>{const v=$('#aHandle').value.trim();if(!v)return;await api('/growth/candidates/add',/^https?:/i.test(v)?{platform:$('#aPlat').value,url:v}:{platform:$('#aPlat').value,handle:v});$('#aHandle').value='';await loadCands()});
+$('#btnFollow').onclick=guard(async()=>{const dry=$('#dry').checked;const plats=picked('fp');if(!plats.length)return alert('Pilih minimal satu platform.');
+  if(!dry&&!confirm('Follow SUNGGUHAN ke akun yang sudah disetujui?\nPlatform: '+plats.map(p=>LBL[p]).join(', ')+'\nBerjalan pelan dengan jeda acak dan batas harian. Lanjutkan?'))return;
+  await api('/growth/follow/start',{platforms:plats,limit:+$('#limit').value||10,dryRun:dry});await poll()});
+$('#btnNow').onclick=guard(async()=>{const v=$('#nHandle').value.trim();if(!v)return;const dry=$('#nDry').checked;
+  if(!dry&&!confirm('Follow SEKARANG: '+v+' di '+LBL[$('#nPlat').value]+'?'))return;
+  $('#nowInfo').textContent='Memproses… (jendela browser bridge akan bergerak)';
+  const j=await api('/growth/follow/now',Object.assign({platform:$('#nPlat').value,dryRun:dry},/^https?:/i.test(v)?{url:v}:{handle:v}));
+  $('#nowInfo').textContent='Hasil: '+j.result+(j.note?' — '+j.note:'');$('#nHandle').value='';await poll();await loadCands()});
+$('#btnFollowStop').onclick=guard(()=>api('/growth/follow/stop',{}));
+$('#btnSave').onclick=guard(async()=>{const dailyCap={};for(const p of ST.platforms)dailyCap[p]=+$('#cap_'+p).value;
+  const j=await api('/growth/settings',{dailyCap,delayMinSec:+$('#sMin').value,delayMaxSec:+$('#sMax').value,hourFrom:+$('#sFrom').value,hourTo:+$('#sTo').value,maxFailStreak:+$('#sFail').value,ownHandles:$('#sOwn').value.split(/[,\n]/)});
+  fillSettings(j.settings);$('#saveInfo').textContent='Tersimpan (batas disesuaikan ke aturan pengaman).'});
+
+let foReady=false;
+function fillFo(c){$('#foFail').value=c.failLimit;$('#foPark').value=c.parkMinutes;$('#foMaxParks').value=c.maxParks;$('#foWait').value=c.shortWaitSec;$('#foLimit').value=c.followLimit;$('#foOn').checked=c.enabled;$('#foPub').checked=c.doPublish;$('#foAuto').checked=c.autoPublish;$('#foFol').checked=c.doFollow}
+async function foPoll(){try{const f=await api('/failover/status');if(!foReady){fillFo(f.settings);foReady=true}
+  const bar=$('#foState');const hm=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  const park=f.parked.map(j=>`${j.title||j.id} (${j.why}${j.retryAt?` · coba lagi ${hm(j.retryAt)}`:' · menunggu kamu: klik Coba lagi'})`);
+  bar.textContent=(!f.settings.enabled?'Failover dimatikan.':park.length?`${park.length} job diparkir: ${park.join(' | ')}`:'Tidak ada job yang diparkir — semua pekerjaan generate berjalan normal.')+(f.running?' · pekerja cadangan sedang bekerja…':'')+(f.ready.length?` · ${f.ready.length} video siap diposting`:'');
+  bar.classList.toggle('err',!!park.length);
+  const L=$('#foLog');if(f.activity.length){L.hidden=false;L.textContent=f.activity.join('\n');L.scrollTop=L.scrollHeight}}catch(e){$('#foState').textContent='Status failover tidak terbaca: '+e.message}}
+$('#foSave').onclick=guard(async()=>{const j=await api('/failover/settings',{enabled:$('#foOn').checked,failLimit:+$('#foFail').value,parkMinutes:+$('#foPark').value,maxParks:+$('#foMaxParks').value,shortWaitSec:+$('#foWait').value,followLimit:+$('#foLimit').value,doPublish:$('#foPub').checked,autoPublish:$('#foAuto').checked,doFollow:$('#foFol').checked});
+  if(j.settings.autoPublish&&!confirm('Posting OTOMATIS aktif: bridge akan menekan Publish/Post sendiri untuk video yang sudah disetujui QC. Lanjutkan?')){await api('/failover/settings',{autoPublish:false})}
+  fillFo((await api('/failover/status')).settings);$('#foInfo').textContent='Tersimpan.';await foPoll()});
+$('#foRun').onclick=guard(async()=>{await api('/failover/run',{});$('#foInfo').textContent='Dimulai — lihat log di bawah.';setTimeout(foPoll,1200)});
+
+let lastFin=null;
+async function poll(){foPoll();try{const s=await api('/growth/state');render(s);const fin=((s.search&&s.search.finishedAt)||0)+'-'+((s.follow&&s.follow.finishedAt)||0);if(lastFin!==null&&fin!==lastFin)await loadCands();lastFin=fin}catch(e){setBar('Bridge tidak terjangkau. Jalankan bridge (npm start) lalu muat ulang halaman. '+e.message,true)}}
+poll().then(loadCands).catch(()=>{});setInterval(poll,2500);
+</script></body></html>

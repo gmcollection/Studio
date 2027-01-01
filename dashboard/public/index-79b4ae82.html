@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020617">
+<title>STUDIO · Pusat Kendali</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M18 40c0 6 6 9 14 9s14-3 14-8-5-7-14-9-13-4-13-9 5-8 13-8 13 3 13 8' fill='none' stroke='%2322d3ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">S</div><div><b>STUDIO</b><small>PUSAT KENDALI</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sp"></div>
+    <div class="side-foot"><div style="display:flex;justify-content:space-between;align-items:center"><span id="clock">--:--</span><span class="kbd">Ctrl K</span></div><div style="margin-top:6px" id="sideinfo">Menyambung…</div></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="btn sm menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <div><h1 id="title">Beranda</h1><div class="sub" id="sub"></div></div>
+      <div class="pills" id="pills"></div>
+    </header>
+    <div class="view">
+
+      <!-- ============ BERANDA -->
+      <section class="page" id="p-home">
+        <div class="card hero">
+          <div>
+            <h2>Satu studio, <span>semua mesin video</span>.</h2>
+            <p>Video panjang bernarasi lewat Google Vids dan video AI pendek untuk sosmed (ESBV) kini dikendalikan dari satu layar. Jalankan, pantau, dan lanjutkan tanpa membuka jendela hitam.</p>
+            <div class="acts"><button class="btn pri" data-go="vp">Buat video panjang</button><button class="btn" data-go="esbv">Buka ESBV</button><button class="btn" id="startAll">Nyalakan semua layanan</button></div>
+          </div>
+          <div class="orb"></div>
+        </div>
+        <div class="grid g4" style="margin-top:16px" id="stats"></div>
+        <div class="grid g21" style="margin-top:16px">
+          <div class="card"><h3>Layanan <span class="r" id="svcNote"></span></h3><div id="svcList"></div></div>
+          <div class="card"><h3>Mulai cepat</h3><div class="grid g2" id="tiles"></div></div>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card"><h3>Video panjang terbaru <span class="r"><a href="#" data-go="vp">semua →</a></span></h3><div id="homeProj"></div></div>
+          <div class="card"><h3>Mesin AI ESBV <span class="r" id="provNote"></span></h3><div class="prov" id="prov"></div><div id="esbvExtra" style="margin-top:14px"></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Aktivitas</h3><div id="homeJobs"></div></div>
+      </section>
+
+      <!-- ============ VIDEO PANJANG -->
+      <section class="page" id="p-vp">
+        <div class="grid g21">
+          <div class="card">
+            <h3>Video panjang baru</h3>
+            <div class="field"><label for="vpTopik">Topik / judul</label><input class="inp" id="vpTopik" placeholder="mis. Kisah jatuh bangun merek sepatu Bata"></div>
+            <div class="field"><label>Durasi: <b id="vpMenitV">5</b> menit</label><input type="range" id="vpMenit" min="1" max="30" value="5"></div>
+            <div class="field"><label>Setelah video jadi</label>
+              <div class="seg" id="vpUnggah"><button data-v="simpan">Simpan saja</button><button data-v="privat" class="on">YouTube privat</button><button data-v="publik">Langsung publik</button></div></div>
+            <div class="field"><label for="vpNaskah">Naskah sendiri (opsional)</label><textarea class="inp" id="vpNaskah" placeholder="Kosongkan agar AI yang menulis naskah."></textarea></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="vpGo">Mulai produksi</button><span class="hint" id="vpHint"></span></div>
+          </div>
+          <div class="card"><h3>Alat</h3>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn" id="vpLogin">Login akun (Gemini · Vids · YouTube)</button>
+              <button class="btn" id="vpTest">Cek masalah (uji otomatis)</button>
+              <button class="btn" id="vpSetup">Pasang pustaka &amp; Chromium</button>
+            </div>
+            <p class="hint">Login cukup sekali; jendela Chromium akan terbuka, ketik sandi langsung di sana. Bila proses berhenti di tengah, tekan <b>Lanjutkan</b> pada proyeknya.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Proyek <span class="r" id="vpCount"></span></h3><div class="grid g2" id="vpList"></div></div>
+      </section>
+
+      <!-- ============ ESBV -->
+      <section class="page" id="p-esbv">
+        <div class="card frame-wrap">
+          <div class="hd" id="esbvTabs"></div>
+          <div id="esbvBody" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+        </div>
+      </section>
+
+      <!-- ============ KONSOL -->
+      <section class="page" id="p-con">
+        <div class="console">
+          <div class="jobs" id="jobList"></div>
+          <div class="card term">
+            <div class="hd"><b id="conTitle">Pilih proses</b><span id="conTag"></span><div class="r"><button class="btn sm bad" id="conStop" hidden>Hentikan</button></div></div>
+            <div class="log" id="log"><span class="s">Belum ada proses yang dipilih.</span></div>
+            <form id="conForm"><input class="inp" id="conIn" placeholder="Ketik lalu Enter untuk menjawab pertanyaan proses (mis. tekan ENTER)…" autocomplete="off"><button class="btn" type="submit">Kirim</button></form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PENGATURAN -->
+      <section class="page" id="p-set">
+        <div class="grid g2">
+          <div class="card"><h3>Video panjang</h3>
+            <div class="field"><label>Mode produksi</label><div class="seg" id="cfgMode"><button data-v="vids">Google Vids</button><button data-v="lokal">Lokal (FFmpeg)</button></div></div>
+            <div class="field"><label>Durasi bawaan: <b id="cfgMenitV">5</b> menit</label><input type="range" id="cfgMenit" min="1" max="30"></div>
+            <div class="field"><label>Setelah selesai (bawaan)</label><div class="seg" id="cfgAfter"><button data-v="1">Simpan</button><button data-v="2">Privat</button><button data-v="3">Publik</button></div></div>
+            <div class="field"><label class="switch"><input type="checkbox" id="cfgPeriksa"><span>Berhenti sekali untuk memeriksa naskah</span></label></div>
+            <button class="btn pri" id="cfgSave">Simpan pengaturan</button>
+            <p class="hint">Pengaturan lain (suara, gaya gambar, akun YouTube) ada di <code>video-panjang/config.yaml</code>.</p>
+          </div>
+          <div class="card"><h3>Kesiapan sistem</h3><div id="toolList"></div></div>
+          <div class="card"><h3>Pindahan dari versi lama</h3>
+            <dl class="kv"><dt>Video panjang</dt><dd>salin folder <code>projects</code> lama ke <code>video-panjang\</code></dd><dt>ESBV</dt><dd>jalankan <code>esbv\SALIN-LOGIN.bat</code></dd><dt>Plugin Claude</dt><dd>jalankan <code>esbv\PASANG-MCP.bat</code> lagi</dd></dl>
+          </div>
+          <div class="card"><h3>Pintasan</h3>
+            <dl class="kv"><dt><span class="kbd">Ctrl K</span></dt><dd>Palet perintah</dd><dt><span class="kbd">1 – 5</span></dt><dd>Pindah halaman</dd><dt><span class="kbd">Esc</span></dt><dd>Tutup panel</dd></dl>
+            <p class="hint">Dashboard hanya terbuka untuk komputer ini (127.0.0.1). Tutup jendela hitam MULAI untuk menghentikan semuanya.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"><div class="hd"><h3 id="drTitle"></h3><button class="btn sm" style="margin-left:auto" id="drClose">Tutup</button></div><div class="bd" id="drBody"></div></aside>
+<div class="pal" id="pal"><input id="palIn" placeholder="Ketik perintah…" autocomplete="off"><ul id="palList"></ul></div>
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

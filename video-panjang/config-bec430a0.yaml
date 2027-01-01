@@ -1,0 +1,168 @@
+# ===== PENGATURAN HARIAN (yang paling sering diubah) =====
+mode: vids              # vids  = suara + susunan + transisi dikerjakan di Google Vids, hasil MP4 diunduh otomatis
+                        # lokal = disusun di komputer dengan FFmpeg (tidak butuh Google Vids)
+default_menit: 5        # durasi bawaan bila Anda hanya menekan Enter
+setelah_selesai: 2      # 1 = simpan saja | 2 = unggah ke YouTube (privat) | 3 = unggah dan langsung publik
+periksa_naskah: false   # true = berhenti sekali untuk membaca naskah sebelum lanjut (disarankan untuk tokoh/merek nyata)
+
+# ===== Long Video Factory - konfigurasi =====
+# MODE BROWSER (bawaan): TANPA API / kunci. Semua AI (naskah, gambar) lewat Gemini web di Chromium,
+# unggahan lewat YouTube Studio, Instagram, Facebook di Chromium yang sudah login. Lihat README.md.
+# Bagian llm: / images: di bawah HANYA dipakai bila Anda sengaja memakai mode API (mulai_api.bat).
+
+# Akun media sosial: hasil video SELALU diunggah ke akun ini (profil Chromium 'sosmed').
+akun:
+  sosmed_email: info.kpbb2026@gmail.com
+  verify_google: true      # cek profil memang login sebagai akun di atas sebelum mengunggah; berhenti bila salah akun
+
+channel_name: "GMCstore"          # tampil di kartu penutup (kosongkan bila tidak perlu)
+projects_dir: projects
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+  crf: 23                  # makin kecil makin bagus & besar (20-26 wajar)
+  preset: veryfast         # JANGAN ultrafast (file jadi 10x lebih besar). PC lemah: pakai motion: none
+  motion: zoom             # zoom | none  (none = gambar diam, render paling cepat)
+  transition: 1.0          # detik, efek pudar antar gambar (0 = potong langsung)
+  pad_after: 0.45          # jeda hening setelah tiap narasi (detik)
+  section_cards: true      # kartu judul bagian (2,5 detik)
+  slides: true             # slide ringkasan poin kunci di akhir tiap bagian
+  intro_seconds: 4.0
+  outro_seconds: 6.0
+
+voice:
+  engine: edge             # edge (gratis, tanpa kunci)
+  voice: id-ID-ArdiNeural  # pria. Wanita: id-ID-GadisNeural
+  rate: "+0%"              # contoh "-5%" lebih pelan
+  pitch: "+0Hz"
+
+# Pengucapan: kata di kiri diganti kata di kanan HANYA untuk suara (teks/subtitle tetap asli)
+pronounce:
+  Sritex: "Sri teks"
+  SRITEX: "Sri teks"
+  PKPU: "P K P U"
+  PHK: "P H K"
+  IPO: "I P O"
+  SRIL: "S R I L"
+  Tbk: "Terbuka"
+  H&M: "H dan M"
+
+# ===== Sumber gambar untuk video faktual (mode vids) =====
+gambar:
+  sumber: campur        # campur = foto nyata untuk subjek faktual (tokoh/merek/tempat) + Gemini untuk konsep abstrak (hemat kuota Gemini)
+                        # gemini = semua dari Gemini | web = semua dicari dulu sebagai foto
+  faktual: auto         # auto = AI menilai topik | ya = anggap selalu faktual | tidak = selalu Gemini
+  lisensi: semua        # semua = hasil Google/Bing/DuckDuckGo apa pun yang tampil di halaman pencarian (sudah publik, tidak perlu membuka situs sumbernya);
+                        #         hak cipta menjadi tanggung jawab Anda (tautan sumber dicatat di kredit_gambar.txt)
+                        # bebas = hanya yang berlisensi bebas (Commons + filter "bebas digunakan"); tingkat temu jauh lebih rendah
+  min_lebar: 900        # foto asli lebih kecil dari ini dilewati
+  min_lebar_cadangan: 480   # bila gambar asli tidak bisa diunduh (situs sumber menolak), pratinjau dari hasil pencarian dipakai selama selebar ini
+  urutan: [google, bing, duckduckgo, commons, openverse]   # urutan tempat mencari foto. Google bila muncul 'disembunyikan oleh SafeSearch'
+                                                           # (dikunci jaringan/ISP), otomatis dimatikan dan Bing/DuckDuckGo yang dipakai
+  periksa_ai: true      # true = bila kandidat terbaik belum meyakinkan, AI teks memilih dari daftar judul foto (boleh menolak semuanya)
+  gemini_maks_gagal: 2  # gagal berturut-turut sebanyak ini = Gemini dianggap habis, langsung pakai foto yang cocok
+  syarat_cadangan: ketat   # ketat = saat Gemini habis, foto tetap harus menyangkut isi narasi; tak ada -> kartu informasi (bawaan, paling nyambung)
+                          # longgar = saat Gemini habis, cukup nama subjeknya benar (lebih sedikit kartu, tetapi foto bisa kurang pas dengan adegannya)
+  # ATURAN KECOCOKAN (tidak bisa dimatikan): foto hanya dipakai bila keterangan aslinya memuat nama subjek klip DAN menyentuh isi narasinya.
+  # Tidak ada yang lolos -> ilustrasi Gemini dari narasi itu; Gemini habis -> syarat dilonggarkan tetapi nama subjek tetap wajib;
+  # tetap tidak ada -> kartu informasi. Foto "asal sama topik" tidak dipakai lagi. Hasil per klip: projects\\NAMA\\laporan_gambar.txt
+
+# ===== Riset data untuk topik marketplace (Shopee, Tokopedia, TikTok Shop, omset, dst.) =====
+riset:
+  aktif: auto             # auto = hanya bila topik terdeteksi marketplace | ya = selalu | tidak = matikan
+  sumber: [datapintar, kalodata, umum]   # urutan sumber data; 'umum' = situs berita/laporan/resmi dari pencarian web biasa
+  hasil_per_sumber: 2     # halaman yang dibaca per sumber
+  maks_huruf: 7000        # batas teks data yang diberikan ke penulis naskah
+
+style: >-
+  hand-drawn vintage ink and watercolor illustration on aged cream parchment paper,
+  detailed pen linework with soft muted watercolor wash, documentary storyboard style,
+  generic faceless people, no text, no letters, no logos, no watermark, no real person likeness
+
+scene:
+  min_chars: 150           # panjang minimal narasi per scene
+  max_chars: 380           # maksimal (kira-kira 10-25 detik suara)
+
+# (MODE API saja) Urutan penyedia AI teks. Jika kuota habis / error, otomatis pindah ke berikutnya.
+llm:
+  - type: gemini
+    model: gemini-2.5-flash
+    key_env: GEMINI_API_KEY
+    key: ""
+  - type: openai            # Groq (gratis)
+    name: groq
+    base_url: https://api.groq.com/openai/v1
+    model: llama-3.3-70b-versatile
+    key_env: GROQ_API_KEY
+    key: ""
+  - type: openai            # OpenRouter (model berakhiran :free)
+    name: openrouter
+    base_url: https://openrouter.ai/api/v1
+    model: meta-llama/llama-3.3-70b-instruct:free
+    key_env: OPENROUTER_API_KEY
+    key: ""
+  - type: ollama            # lokal, tanpa kunci (opsional)
+    model: qwen2.5:7b
+    url: http://localhost:11434
+
+# Urutan penyedia gambar. Jika gagal semua, dibuat kartu pengganti agar video tetap jadi.
+images:
+  - type: gemini
+    model: gemini-2.5-flash-image
+    key_env: GEMINI_API_KEY
+    key: ""
+  - type: cloudflare          # Workers AI flux-1-schnell (kuota gratis harian)
+    model: "@cf/black-forest-labs/flux-1-schnell"
+    account_env: CLOUDFLARE_ACCOUNT_ID
+    token_env: CLOUDFLARE_API_TOKEN
+    account_id: ""
+    token: ""
+  - type: pollinations        # tanpa kunci
+    model: flux
+
+vision_qc:
+  enabled: false             # true = Gemini memeriksa gambar cocok dengan narasi, ulang bila tidak
+  max_retries: 2
+
+music:
+  file: ""                   # path mp3 musik latar (opsional); otomatis mengecil saat narasi
+  volume: 0.10
+
+font: ""                     # path font .ttf (kosong = otomatis cari Segoe UI/Arial/DejaVu)
+
+# ===== Media sosial (otomatis setelah video jadi) =====
+social:
+  ai_note: true                 # tambahkan catatan "dibuat dengan bantuan AI" + tandai konten AI
+  base_hashtags: [Bisnis, Ekonomi, KisahInspiratif]   # selalu disertakan, ganti sesuai kanal Anda
+  youtube_category: Pendidikan
+  language: Indonesia
+  tiktok_privacy: Semua orang
+  vertical:                     # TikTok: video dipotong otomatis jadi bagian vertikal 9:16
+    mode: blur                  # blur = gambar utuh di tengah + latar blur | crop = isi penuh (sisi kiri/kanan terpotong)
+    captions: true              # subtitle besar dibakar ke video
+    min_seconds: 45
+    target_seconds: 75
+    max_seconds: 110
+
+# ===== Google Vids (login tersimpan, sandi tidak disimpan di sini) =====
+vids:
+  browser: chromium             # chromium (bawaan, hanya Chromium) | chrome | msedge
+  profile_dir: ""               # kosong = lokasi tetap %LOCALAPPDATA%\\LongVideoFactory (login tidak hilang saat zip diekstrak ulang). Jaga privasi folder ini.
+  bantuan_manual: false         # false = tanpa jeda ENTER: langkah yang gagal diulang otomatis lalu dicatat | true = berhenti menunggu Anda
+  max_huruf_per_gambar: 210     # narasi lebih panjang dari ini dipecah: tiap potongan dapat gambar sendiri yang pas dengan kalimatnya
+  min_kata: 16                  # minimal kata per potongan (syarat Vids: voiceover minimal 15 kata)
+  transisi: "Pudar|Lebur|Memudar|Larut|Fade|Dissolve"   # nama transisi di Vids, dicoba berurutan
+  transisi_pudar: true          # false = tanpa transisi (potong langsung, suara pasti tidak tumpang tindih)
+  jaga_suara: false             # true = batalkan transisi bila durasinya tidak bisa dibuat paling pendek
+
+# ===== Mode browser tanpa API (perintah: buat.bat / python run.py buat "topik") =====
+web:
+  chat: chatgpt                 # penulis naskah, rencana, judul, deskripsi. Gemini hanya untuk GAMBAR
+  chat_cadangan_gemini: false   # true = bila ChatGPT macet, teks boleh ditulis Gemini
+  tiktok: false                 # true = ikut uji TikTok di tes_web.bat
+  pause: 0.4
+  image_delay: 20               # detik jeda antar gambar (lebih lambat = lebih aman dari pembatasan akun)
+  # sites:                      # bila tampilan situs berubah, timpa alamat elemen di sini, contoh:
+  #   chatgpt: {box: ['#prompt-textarea']}

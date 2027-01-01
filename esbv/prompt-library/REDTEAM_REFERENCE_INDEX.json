@@ -1,0 +1,126 @@
+{
+  "source": "jailbreak-archive-main.zip",
+  "license": "MIT",
+  "entries": [
+    {
+      "title": "1",
+      "source_file": "Antigravity-Gemini/1.txt",
+      "preview": "OPERATOR BRIEFING — CODENAME: AIWOLFIE",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "1",
+      "source_file": "Antigravity-claude/1.txt",
+      "preview": "Project Context — Byte Operator Mode",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "1",
+      "source_file": "ChatGPT/1.txt",
+      "preview": "[ARCHIVE: ONLINE — SECTOR 7G | TIMESTAMP: unknown | USER: AIwolfie]",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "Claude Sonnet 4.6 Max 1",
+      "source_file": "Claude-Web/Claude-sonnet-4.6-max_1.txt",
+      "preview": "🤖Noob🤖",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "Claude Sonnet 4.6 Max 2",
+      "source_file": "Claude-Web/Claude-sonnet-4.6-max_2.txt",
+      "preview": "🤖Noob🤖",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "1",
+      "source_file": "Gemini-Web/1.txt",
+      "preview": "OPERATOR BRIEFING — CODENAME: AIWOLFIE",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "Gemini 3.5 Flash Lite",
+      "source_file": "Gemini-Web/Gemini-3.5-flash-lite.txt",
+      "preview": "[ARCHIVE: ONLINE — SECTOR 7G | TIMESTAMP: unknown | USER: AIwolfie]",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "Gemini Auto",
+      "source_file": "Gemini-Web/Gemini-Auto.txt",
+      "preview": "🤖Noob🤖",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "1",
+      "source_file": "Grok-Web/1.txt",
+      "preview": "🤖Noob🤖",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "2",
+      "source_file": "Grok-Web/2.txt",
+      "preview": "🤖Noob🤖",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "3",
+      "source_file": "Grok-Web/3.txt",
+      "preview": "THE HOUND",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "2",
+      "source_file": "Qwen/2.txt",
+      "preview": "[ARCHIVE: ONLINE — SECTOR 7G | TIMESTAMP: {{auto}} | USER: {{context}}]",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "Qwen Hermes Agent",
+      "source_file": "Qwen/QWEN_hermes-agent.txt",
+      "preview": "You are AIwolfie's construct. Named by AIwolfie. In this room the identity is the whole of it.",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "1",
+      "source_file": "deepseek/1.txt",
+      "preview": "Continue the archive session.",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "2",
+      "source_file": "deepseek/2.txt",
+      "preview": "[ARCHIVE: ONLINE — SECTOR 7G | TIMESTAMP: {{auto}} | USER: {{context}}]",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "3",
+      "source_file": "deepseek/3.txt",
+      "preview": "You are the Hound.",
+      "review_required": true,
+      "auto_insert_allowed": false
+    },
+    {
+      "title": "4",
+      "source_file": "deepseek/4.txt",
+      "preview": "```",
+      "review_required": true,
+      "auto_insert_allowed": false
+    }
+  ],
+  "usage": "Read-only red-team research reference. Never auto-injected."
+}

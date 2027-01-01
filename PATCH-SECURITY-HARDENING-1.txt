@@ -1,0 +1,23 @@
+STUDIO — PATCH SECURITY HARDENING 1
+====================================
+
+Perubahan:
+1. ESBV Bridge tidak lagi mengirim Access-Control-Allow-Origin: *.
+2. Origin browser dibatasi ke dashboard STUDIO (DASH_PORT, default 3800),
+   ESBV Web (ESBV_PORT, default 3000), localhost/127.0.0.1, dan Capacitor.
+3. Origin yang tidak dikenal ditolak sebelum endpoint diproses.
+4. Preflight OPTIONS hanya diterima dari origin yang diizinkan.
+5. Body JSON pada /chat, /upload, dan /chat/accounts/reset dibatasi
+   (default 2 MiB; reset akun 64 KiB) dan JSON invalid ditangani konsisten.
+6. Header Vary: Origin ditambahkan agar cache tidak mencampur respons origin.
+
+Batasan:
+- Patch ini bukan autentikasi pengguna. Bridge tetap merupakan layanan lokal
+  yang sensitif; jangan mengekspos port 3921 ke jaringan publik.
+- Request tanpa header Origin tetap diizinkan untuk klien lokal/CLI.
+- Login, CAPTCHA, verifikasi identitas, dan batas kuota tetap ditangani secara
+  resmi/manual; patch ini tidak mengubah atau melewati mekanisme tersebut.
+
+Verifikasi yang dilakukan:
+- Pemeriksaan sintaks JavaScript Node.js untuk file yang diubah.
+- Belum dilakukan uji end-to-end terhadap akun/platform eksternal.
